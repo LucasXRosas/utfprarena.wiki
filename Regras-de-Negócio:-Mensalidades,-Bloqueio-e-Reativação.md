@@ -1,5 +1,3 @@
-# Regras de Negócio: Mensalidades, Bloqueio e Reativação
-
 Esta página detalha a lógica financeira do sistema, especificando as regras que o back-end deve seguir para automatizar a cobrança, o bloqueio por inadimplência e a reativação de contas.
 
 ---
