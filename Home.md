@@ -3,3 +3,5 @@ Bem-vindo à documentação do projeto. Use o menu abaixo para navegar pelas se�
 * **[Gerenciamento de Arena](./gerenciamento-de-arena)**
 * **[Modelagem do Banco de Dados](./modelagem-do-banco-de-dados)**
 * **[Requisitos do Sistema](./requisitos-do-sistema)**
+* **[Regras de Negócio](./regras-de-negocio)**
+* **[Arquitetura e Engenharia](./arquitetura-e-engenharia)**
