@@ -1,5 +1,3 @@
-# 🏠 Home
-
 Bem-vindo à documentação do projeto. Use o menu abaixo para navegar pelas seções:
 
 * 🏟️ **[Gerenciamento de Arena](./gerenciamento-de-arena.md)**
