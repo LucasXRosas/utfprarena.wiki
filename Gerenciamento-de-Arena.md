@@ -1,6 +1,6 @@
 # Arena Management System
 
-Bem-vindo à Wiki oficial do **Gerenciamento de Arena**! Este projeto consiste no desenvolvimento de um sistema de back-end robusto e escalável para automatizar a gestão de arenas esportivas, focando no controle de acessos, cobrança de mensalidades e restrição de inadimplentes.
+Este projeto consiste no desenvolvimento de um sistema de back-end robusto e escalável para automatizar a gestão de arenas esportivas, focando no controle de acessos, cobrança de mensalidades e restrição de inadimplentes.
 
 ---
 
