@@ -1,4 +1,4 @@
-## Bem-vindo! 
+### Bem-vindo! 
 
 Esta é a documentação do projeto. Use o menu abaixo para navegar pelas seções:
 
