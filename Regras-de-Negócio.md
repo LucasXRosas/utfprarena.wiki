@@ -24,28 +24,6 @@ Para que o bloqueio ocorra, o aluno precisa cumprir cumulativamente os seguintes
 * **Fatura 2:** Venceu em 10/06 (Atrasada) — *2º mês de atraso.*
 * **Cenário:** Em 11/06, o aluno atingiu exatamente **2 meses completos** de atraso. O sistema altera o status do usuário para `BLOQUEADO`.
 
-### Pseudocódigo do Motor de Regras:
-```javascript
-// Executado diariamente via Cron Job às 02:00 AM
-const verificarInadimplencia = async (user) => {
-  const faturasAtrasadas = await db.invoices.count({
-    where: {
-      user_id: user.id,
-      status: 'PENDENTE',
-      due_date: { <: new Date() } // Vencidas antes de hoje
-    }
-  });
-
-  if (faturasAtrasadas >= 2) {
-    await db.users.update({
-      where: { id: user.id },
-      data: { status: 'BLOQUEADO' }
-    });
-    console.log(`Usuário ${user.name} bloqueado por inadimplência.`);
-  }
-};
-```
-
 ---
 
 ## 3. Lógica de Reativação Automática (Desbloqueio)
@@ -58,34 +36,6 @@ O aluno **não precisa quitar todas as dívidas** para voltar a acessar a arena,
 * Se ele possui 2 faturas atrasadas e paga **uma delas**, o número de faturas pendentes cai para 1.
 * Como 1 é menor que 2, o sistema altera o status do usuário de volta para `ATIVO`.
 
-### Fluxo no Endpoint de Pagamento:
-```javascript
-// Executado na rota de baixa de pagamento (POST /invoices/:id/pay)
-const registrarPagamento = async (invoiceId) => {
-  // 1. Atualiza a fatura para PAGA
-  const invoice = await db.invoices.update({
-    where: { id: invoiceId },
-    data: { status: 'PAGA', paid_at: new Date() }
-  });
-
-  // 2. Recalcula as faturas que ainda restaram vencidas para este usuário
-  const faturasRestantes = await db.invoices.count({
-    where: {
-      user_id: invoice.user_id,
-      status: 'PENDENTE',
-      due_date: { <: new Date() }
-    }
-  });
-
-  // 3. Se regularizou o mínimo necessário, desbloqueia
-  if (faturasRestantes < 2) {
-    await db.users.update({
-      where: { id: invoice.user_id },
-      data: { status: 'ATIVO' }
-    });
-  }
-};
-```
 
 ---
 
@@ -94,8 +44,3 @@ const registrarPagamento = async (invoiceId) => {
 O status do usuário afeta diretamente as permissões do back-end (Middlewares de Autenticação):
 1. **Bloqueio no Login (Opcional):** Ao tentar autenticar, o sistema pode retornar o token JWT normalmente, mas incluir a flag `status: 'BLOQUEADO'` para o front-end exibir um aviso.
 2. **Bloqueio de Ações Básicas (Obrigatório):** Qualquer rota de agendamento de quadras, check-in ou inscrição em campeonatos (`POST /reservas`, `POST /checkin`) deve validar o status antes de concluir a operação:
-   ```javascript
-   if (req.user.status === 'BLOQUEADO') {
-       return res.status(403).json({ error: "Acesso negado. Regularize suas mensalidades." });
-   }
-   ```
