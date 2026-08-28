@@ -7,5 +7,5 @@ Use o menu abaixo para navegar pelas seções:
 * **[Gerenciamento de Arena](./gerenciamento-de-arena)**
 * **[Arquitetura e Engenharia](./arquitetura-e-engenharia)**
 * **[Modelagem do Banco de Dados](./modelagem-do-banco-de-dados)**
-* **[Requisitos do Sistema](./requisitos-do-sistema)**
 * **[Regras de Negócio](./regras-de-negócio)**
+* **[Requisitos do Sistema](./requisitos-do-sistema)**
