@@ -8,41 +8,50 @@ Este documento detalha as funcionalidades, restrições e regras técnicas que g
 Os requisitos funcionais descrevem as ações que o sistema deve ser capaz de executar.
 
 ### Módulo de Autenticação e Usuários
-* **RF001 - Cadastro de Aluno:** O sistema deve permitir o autoregistro de alunos coletando Nome, E-mail, CPF, Telefone e Senha.
-* **RF002 - Login de Usuário:** O sistema deve autenticar usuários (alunos e administradores) utilizando e-mail e senha tradicionais.
-* **RF003 - Controle de Perfis (RBAC):** O sistema deve diferenciar as permissões entre o perfil `ALUNO` e o perfil `ADMINISTRADOR`.
+* **RF001 - Autenticação de Usuários:** O sistema deve permitir o autoregistro de alunos coletando Nome, E-mail, CPF, Telefone e Senha.
+* **RF002 - Cadastro de Clientes:** O sistema deve autenticar usuários (alunos e administradores) utilizando e-mail e senha tradicionais.
+* **RF003 - Restrição de Acesso por Perfil:** Garantir que as funcionalidades do sistema sejam liberadas de acordo com o perfil do usuário, divididos em:
+	* **Cliente:** Visualizar horários, realizar agendamentos e efetuar pagamentos.
+	* **Professor:** Gerenciar suas turmas e visualizar os clientes vinculados às suas aulas.
+	* **Gestor da Arena:** Controlar o funcionamento das quadras, visualizar relatórios financeiros da cobrança autônoma e gerenciar o cadastro de professores.
+* **RF004 - Vínculo de Aluno e Professor:**  Permitir a associação de um cliente a um professor específico no momento da contratação de aulas ou planos de treinamento. 
 
 ### Módulo Financeiro
-* **RF004 - Geração de Faturas:** O sistema deve gerar automaticamente uma nova fatura de mensalidade para cada aluno ativo a cada 30 dias.
-* **RF005 - Registro de Pagamento:** O sistema deve permitir que um administrador dê baixa manual em uma fatura ou receba a confirmação via webhook de pagamento.
-* **RF006 - Histórico Financeiro:** O aluno deve ser capaz de visualizar sua lista de faturas com os respectivos status (Paga, Pendente, Atrasada).
+* **RF005 - Emissão Automática de Mensalidades:** Gerar automaticamente uma nova cobrança de fatura vinculada ao plano do aluno a cada ciclo recorrente de 30 dias.
+* **RF006 -  Registro de Baixa de Pagamento:** Habilitar a conciliação financeira alterando o status da fatura após baixa manual por administrador ou via confirmação automatizada integrada a meios de pagamento digitais externos (como PIX ou cartão).
+* **RF007 - Histórico Financeiro Individual:** Disponibilizar ao aluno a consulta detalhada de suas parcelas e faturas com os respectivos status de pagamento.
 
 ### Módulo de Controle de Acesso
-* **RF007 - Validação de Entrada:** O sistema deve validar o status do aluno (Ativo/Bloqueado) no momento do login ou ao tentar realizar uma reserva.
-* **RF008 - Bloqueio Automático:** O sistema deve alterar o status do aluno para `BLOQUEADO` caso o critério de inadimplência seja atingido.
-* **RF009 - Desbloqueio Automático:** O sistema deve retornar o status do aluno para `ATIVO` assim que os débitos atrasados forem regularizados.
+* **RF008 - Verificação Automática de Acesso:** Validar o status cadastral e financeiro (Ativo/Bloqueado) de forma automatizada tanto nas barreiras de controle de ingresso físico na arena quanto nas tentativas de reservas de quadras
+* **RF009 - Bloqueio Automatizado por Inadimplência:** Alterar o status do aluno para 'BLOQUEADO' caso as regras financeiras de corte sejam estouradas.
+* **RF010 - Reativação Automática de Cadastro:**  Restabelecer o status do aluno para 'ATIVO' 
+imediatamente após a regularização das pendências totalitárias obrigatórias
 
 ---
 
 ## 2. Requisitos Não Funcionais (RNF)
 Os requisitos não funcionais definem os critérios de qualidade, técnicos e de segurança do software.
 
-* **RNF001 - Segurança de Credenciais:** Todas as senhas devem ser criptografadas utilizando um algoritmo de hash robusto (como BCrypt) antes de serem salvas no banco.
-* **RNF002 - Autenticação Stateless:** A sessão do usuário deve ser controlada via tokens JWT (JSON Web Tokens) com tempo de expiração definido.
-* **RNF003 - Performance do Cron Job:** A rotina de varredura de inadimplentes deve rodar em horários de baixo pico (ex: 02:00 AM) para não impactar o banco de dados em horário comercial.
-* **RNF004 - Persistência:** Os dados devem ser armazenados em um banco de dados relacional que garanta integridade referencial (ACID).
+* **RNF001 - Segurança e Privacidade de Credenciais:** Todas as senhas de usuários devem ser protegidas por algoritmos de descaracterização irreversível antes do armazenamento, garantindo que nenhum operador do sistema, administrador ou invasor tenha acesso às senhas originais dos alunos. 
+* **RNF002 - Sessões Seguras e Independentes:** O sistema deve validar a identidade do usuário a cada requisição de forma segura, sem armazenar dados voláteis no servidor, garantindo estabilidade nas conexões mesmo com múltiplos acessos simultâneos e aplicando tempo limite de inatividade por segurança. 
+* **RNF003 - Processamento em Horário de Baixo Impacto:** A rotina diária de verificação financeira e aplicação de bloqueios deve ser executada de forma automatizada fora do horário comercial (durante a madrugada), garantindo que o sistema funcione com velocidade máxima para os clientes durante o dia. 
+* **RNF004 - Integridade e Confiabilidade dos Dados Financeiros:** O armazenamento das informações deve seguir padrões rigorosos de transação bancária, garantindo que nenhuma falha de energia ou interrupção de rede salve dados pela metade, assegurando a exatidão dos históricos de pagamentos. 
 
 ---
 
 ## 3. Regras de Negócio (RN)
 As regras de negócio determinam as diretrizes operacionais da arena refletidas no código.
 
-### RN001 - Critério de Bloqueio por Atraso
-Um aluno será considerado elegível para bloqueio se possuir **2 ou mais faturas com status 'PENDENTE' e que já tenham ultrapassado a data de vencimento**. 
-* *Nota:* O atraso parcial de apenas uma mensalidade não gera o bloqueio automático do acesso.
+### RN001 - Gatilho de Bloqueio Automático:
+A suspensão temporária do direito de uso da arena deve ocorrer automaticamente apenas se o aluno acumular duas ou mais faturas vencidas e não pagas simultaneamente.
 
-### RN002 - Critério de Desbloqueio
-A conta do aluno será reativada de forma imediata quando o número de faturas vencidas em aberto for **menor que 2**, indicando que ele pagou ao menos uma das mensalidades atrasadas para sair da zona de corte.
+### RN002 - Régua de Cobrança e Notificações Preventivas:
+ O atraso de uma única fatura ativa não gera o desligamento imediato, mas aciona uma régua de notificações automáticas para incentivar a adimplência antes do bloqueio definitivo:
+No dia do vencimento: Envio de lembrete de cobrança preventiva.
+* **Após 7 dias de atraso:** Envio do primeiro aviso formal de pendência financeira.
+* **Após 14 dias de atraso:** Envio do segundo aviso, alertando sobre a proximidade do teto de tolerância do sistema.
+* **Após 21 dias de atraso:** Envio do último alerta de notificação extrajudicial informando sobre a iminência da suspensão dos serviços caso uma nova fatura venha a vencer.
 
-### RN003 - Unicidade de Cadastro
-Não deve ser permitido o cadastro de dois usuários com o mesmo **CPF** ou o mesmo **E-mail**.
+
+### RN003 - Desbloqueio Dinâmico e Instantâneo:
+A reativação da conta e a liberação imediata do acesso do aluno às quadras e reservas ocorrem de forma automatizada assim que o total de parcelas vencidas restantes no sistema for estritamente menor que duas.
