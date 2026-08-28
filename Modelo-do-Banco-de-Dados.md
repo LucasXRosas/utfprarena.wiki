@@ -12,7 +12,7 @@ O sistema baseia-se em três entidades principais fortemente conectadas:
 
 ---
 
-## 📐 Estrutura das Tabelas (Dicionário de Dados)
+## Estrutura das Tabelas (Dicionário de Dados)
 
 ### 1. Tabela: `users`
 Armazena alunos e professores. O campo `status` é alterado pelo sistema para o controle de bloqueio de acesso.
@@ -54,7 +54,7 @@ Controla o histórico financeiro. O status `'PENDENTE'` combinado com a `due_dat
 
 ---
 
-## 🔍 Script SQL de Criação (DDL)
+## Script SQL de Criação (DDL)
 Script em conformidade com o padrão SQL (PostgreSQL/MySQL) com tratamento correto de integridade referencial:
 
 ```sql
