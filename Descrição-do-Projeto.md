@@ -5,7 +5,12 @@ Este projeto consiste no desenvolvimento de um sistema de back-end robusto e esc
 Desenvolvimento de um ecossistema de Back-End em PHP para o gerenciamento operacional e controle financeiro automatizado de Arenas Esportivas. O foco central está na automação do ciclo de vida das mensalidades, autenticação segura de usuários e mitigação de inadimplência por meio de um motor de regras de bloqueio e reativação automática de acessos.
 
 ## Objetivo do Projeto
-O sistema foi idealizado no contexto universitário para resolver os principais gargalos operacionais e financeiros de complexos esportivos. A plataforma gerencia de forma inteligente a jornada do aluno, desde o login seguro até o bloqueio automatizado baseado em critérios financeiros estritos.
+O objetivo principal deste projeto é desenvolver uma API de back-end robusta e escalável, utilizando o ecossistema **PHP**, capaz de centralizar e automatizar a gestão operacional e financeira de complexos esportivos. A plataforma atua de forma estratégica na jornada do aluno e na saúde financeira do negócio através dos seguintes objetivos específicos:
+
+* **Automação do Fluxo de Caixa:** Substituir processos manuais de cobrança por um ciclo automatizado de faturamento recorrente, garantindo previsibilidade financeira para a arena.
+* **Mitigação Ativa da Inadimplência:** Implementar um motor de regras estritas que monitora o status de pagamento em tempo real, aplicando restrições lógicas de acesso (bloqueio automático) assim que o teto de tolerância (2 meses de atraso) é atingido.
+* **Segurança e Rastreabilidade de Acessos:** Garantir a integridade dos dados e o controle de acesso ao ecossistema através de autenticação tradicional segura e arquitetura baseada em tokens (JWT), impedindo o uso da infraestrutura por usuários irregulares.
+* **Reativação Instantânea de Operações:** Eliminar o gargalo operacional do desbloqueio manual, restabelecendo as permissões e o status ativo do aluno de forma imediata assim que a pendência financeira mínima for liquidada.
 
 ## Problemas Identificados 
 No cenário real de gestão de complexos esportivos, foram mapeadas as seguintes dores que o sistema visa solucionar:
