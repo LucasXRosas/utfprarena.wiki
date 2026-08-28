@@ -4,8 +4,9 @@ Esta é a Wiki oficial do Gerenciamento de Arena de Beach Tennis! Este projeto c
 
 Use o menu abaixo para navegar pelas seções:
 
-* **[Gerenciamento de Arena](./gerenciamento-de-arena)**
+* **[Descrição](./descrição)**
 * **[Arquitetura e Engenharia](./arquitetura-e-engenharia)**
-* **[Modelagem do Banco de Dados](./modelagem-do-banco-de-dados)**
+* **[Modelo do Banco de Dados](./modelo-do-banco-de-dados)**
 * **[Regras de Negócio](./regras-de-negócio)**
 * **[Requisitos do Sistema](./requisitos-do-sistema)**
+* **[Mantenedor](./mantenedor)**
