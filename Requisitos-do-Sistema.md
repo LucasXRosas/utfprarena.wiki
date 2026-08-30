@@ -43,10 +43,8 @@ A infraestrutura back-end foi desenhada com foco em desempenho, segurança de da
 
 | Componente | Tecnologia Sugerida / Utilizada | Justificativa |
 | :--- | :--- | :--- |
-| **Linguagem / Runtime** | Node.js (TypeScript) *ou* Java (Spring Boot) | Garantia de forte tipagem, grande suporte da comunidade e ecossistema maduro para construção de APIs REST seguras e escaláveis. |
-| **Banco de Dados** | PostgreSQL | Banco relacional robusto com total suporte a transações ACID (RNF004), essencial para garantir a integridade dos dados financeiros sem inconsistências. |
-| **ORM / Query Builder** | Prisma / TypeORM *(Node)* ou JPA / Hibernate *(Java)* | Mapeamento objeto-relacional seguro que previne ataques de SQL Injection e agiliza a manipulação das entidades do sistema. |
+| **Linguagem / Runtime** | PHP 8.x | Garantia de forte tipagem, grande suporte da comunidade e ecossistema maduro para construção de APIs REST seguras e escaláveis. |
+| **Banco de Dados** | Sequel Ace | Banco relacional robusto com total suporte a transações ACID (RNF004), essencial para garantir a integridade dos dados financeiros sem inconsistências. |
 | **Autenticação** | JWT (JSON Web Tokens) + Bcrypt | Implementação de autenticação *stateless* (RNF002) com criptografia hash irreversível para senhas de usuários (RNF001). |
-| **Processamento em Segundo Plano** | Node-Cron / BullMQ *(Node)* ou Spring Scheduler *(Java)* | Execução automatizada diária em horários de baixo tráfego (RNF003) para verificação de pendências e atualização de status de bloqueio. |
 
 ---
