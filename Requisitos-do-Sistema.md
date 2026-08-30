@@ -1,5 +1,3 @@
-# Requisitos do Sistema - Gerenciamento de Arena
-
 Este documento detalha as funcionalidades, restrições e regras técnicas que guiam o desenvolvimento do back-end do sistema.
 
 ---
