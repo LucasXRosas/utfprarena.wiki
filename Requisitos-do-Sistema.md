@@ -39,12 +39,13 @@ Os requisitos não funcionais definem os critérios de qualidade, técnicos e de
 
 ## Requisitos Técnicos
 
-A infraestrutura back-end foi desenhada com foco em desempenho, segurança de dados e facilidade de manutenção.
+Tabela de Componentes da Arquitetura
 
-| Componente | Tecnologia Sugerida / Utilizada | Justificativa |
+| Camada / Componente | Tecnologia Recomendada | Justificativa Arquitetural |
 | :--- | :--- | :--- |
-| **Linguagem / Runtime** | PHP 8.x | Garantia de forte tipagem, grande suporte da comunidade e ecossistema maduro para construção de APIs REST seguras e escaláveis. |
-| **Banco de Dados** | Sequel Ace | Banco relacional robusto com total suporte a transações ACID (RNF004), essencial para garantir a integridade dos dados financeiros sem inconsistências. |
-| **Autenticação** | JWT (JSON Web Tokens) + Bcrypt | Implementação de autenticação *stateless* (RNF002) com criptografia hash irreversível para senhas de usuários (RNF001). |
+| **Runtime & Framework** | PHP 8.x | Proporciona tipagem estática rigorosa, recursos modernos da linguagem e ecossistema consolidado para entregas ágeis de APIs RESTful escaláveis. |
+| **Banco de Dados Relacional** | MySQL 8.0 | SGBD relacional robusto com conformidade total às propriedades ACID (RNF004), garantindo atomicidade e consistência estrita em operações financeiras. |
+| **Gerenciador de BD (GUI)** | Sequel Ace / DBeaver | Ferramenta de gerenciamento visual de banco de dados para a equipe de desenvolvimento (uso em ambiente de homologação/local). |
+| **Segurança & Autenticação** | JWT (JSON Web Tokens) + Bcrypt | Autenticação *stateless* de alta performance para a API (RNF002) combinada com *hashing* salgado (*salted hash*) de senhas para proteção contra ataques de força bruta e tabelas rainbow (RNF001). |
 
 ---
