@@ -2,11 +2,6 @@ Esta página detalha a lógica financeira do sistema, especificando as regras qu
 
 ---
 
-# Documentação de Requisitos: Regras de Negócio (RN)
-**Projeto:** Sistema de Gerenciamento de Arena Beach Tennis com Cobrança Autônoma
-
----
-
 ## 1. Ciclo de Vida da Mensalidade
 A gestão financeira de cada aluno obedece ao fluxo padrão abaixo:
 
