@@ -1,5 +1,3 @@
-# Modelagem do Banco de Dados
-
 Esta página documenta a estrutura de dados necessária para suportar o gerenciamento de usuários, faturas e o controle de bloqueio automatizado da arena de beach tennis.
 
 ---
