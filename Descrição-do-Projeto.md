@@ -50,23 +50,23 @@ Para garantir a entrega do projeto dentro do prazo letivo da universidade, as se
 ## Uso de Inteligência Artificial
 No desenvolvimento da especificação, documentação e estruturação da API Arena UTFPR, foram utilizadas ferramentas de Inteligência Artificial Generativa como apoio técnico, validação de arquitetura e auxílio na escrita de requisitos.
 
-* **Ferramentas Utilizadas**
+## Ferramentas Utilizadas
 Gemini: Utilizado para apoio na modelagem da especificação de requisitos, definição do escopo acadêmico, estruturação de regras de negócio financeiras e apoio técnico de arquitetura back-end.
 
-Finalidades do Uso
-Modelagem e Especificação do Sistema: Auxílio na estruturação formal dos Requisitos Funcionais (RF), Requisitos Não Funcionais (RNF) e Regras de Negócio (RN).
+## Finalidades do Uso
+* **Modelagem e Especificação do Sistema:** Auxílio na estruturação formal dos Requisitos Funcionais (RF), Requisitos Não Funcionais (RNF) e Regras de Negócio (RN).
 
-Delimitação de Escopo: Apoio na tomada de decisão do que deveria ser mantido no core da API e o que deveria ficar explicitamente como fora de escopo (ex: hardware de catracas, gateways reais de pagamento).
+* **Delimitação de Escopo:** Apoio na tomada de decisão do que deveria ser mantido no core da API e o que deveria ficar explicitamente como fora de escopo (ex: hardware de catracas, gateways reais de pagamento).
 
-Escrita da Documentação: Formatação padronizada em Markdown para o repositório no GitHub, geração da Wiki e criação do roteiro da apresentação em vídeo.
+* **Escrita da Documentação:** Formatação padronizada em Markdown para o repositório no GitHub, geração da Wiki e criação do roteiro da apresentação em vídeo.
 
-Exemplos de Prompts e Resultados
+## Exemplos de Prompts e Resultados
 Exemplo 1: Definição da Regra de Negócio de Bloqueio
 Prompt Enviado:
 
 "Estou criando uma API em Node.js para uma arena de Beach Tennis e preciso de uma regra de negócio clara para suspender o acesso do aluno inadimplente de forma automatizada, sem ser injusto na primeira fatura. Como posso detalhar essa regra e a régua de cobrança?"
 
-Resultado Obtido (IA):
+* **Resultado Obtido (IA):**
 
 A IA sugeriu a criação de um critério de tolerância baseado no acúmulo de 2 ou mais faturas vencidas simultaneamente (RN001), além de propor uma régua de notificações preventivas em 0, 7, 14 e 21 dias de atraso (RN002) e a lógica para o desbloqueio automático instantâneo (RN003).
 
@@ -75,7 +75,7 @@ Prompt Enviado:
 
 "Escreva requisitos não funcionais técnicos para uma API que lida com transações financeiras recorrentes e bloqueio de usuários, cobrindo segurança, integridade de dados e rotinas diárias em horários de baixo tráfego."
 
-Resultado Obtido (IA):
+* **Resultado Obtido (IA):**
 
 A IA gerou a especificação dos requisitos RNF001 (Hash de senhas), RNF002 (Autenticação stateless/JWT), RNF003 (Execução de rotinas no horário de baixo impacto de madrugada) e RNF004 (Transações ACID em banco relacional).
 
@@ -84,6 +84,6 @@ Prompt Enviado:
 
 "Monte uma tabela de requisitos técnicos especificando linguagem, framework, banco de dados e justificativas para o projeto Arena UTFPR. Monte também os pontos de impacto esperado para os alunos e para os gestores."
 
-Resultado Obtido (IA):
+* **Resultado Obtido (IA):**
 
 A IA elaborou a tabela comparativa com PostgreSQL, JWT, rotinas agendadas (Cron/BullMQ) e detalhou o impacto focado na redução de inadimplência, automação da gestão e clareza para os alunos.
