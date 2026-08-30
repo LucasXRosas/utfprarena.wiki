@@ -7,7 +7,7 @@ Os requisitos funcionais descrevem as ações que o sistema deve ser capaz de ex
 
 ### Módulo de Autenticação e Usuários
 * **RF001 - Autenticação de Usuários:** O sistema deve permitir o autoregistro de alunos coletando Nome, E-mail, CPF, Telefone e Senha.
-* **RF002 - Cadastro de Clientes:** O sistema deve autenticar usuários (alunos e administradores) utilizando e-mail e senha tradicionais.
+* **RF002 - Cadastro de Clientes:** O sistema deve autenticar usuários (alunos e professores) utilizando e-mail e senha tradicionais.
 * **RF003 - Restrição de Acesso por Perfil:** Garantir que as funcionalidades do sistema sejam liberadas de acordo com o perfil do usuário, divididos em:
 	* **Cliente:** Visualizar horários, realizar agendamentos e efetuar pagamentos.
 	* **Professor:** Gerenciar suas turmas e visualizar os clientes vinculados às suas aulas.
