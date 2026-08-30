@@ -52,20 +52,3 @@ A infraestrutura back-end foi desenhada com foco em desempenho, segurança de da
 | **Processamento em Segundo Plano** | Node-Cron / BullMQ *(Node)* ou Spring Scheduler *(Java)* | Execução automatizada diária em horários de baixo tráfego (RNF003) para verificação de pendências e atualização de status de bloqueio. |
 
 ---
-
-## 3. Regras de Negócio (RN)
-As regras de negócio determinam as diretrizes operacionais da arena refletidas no código.
-
-### RN001 - Gatilho de Bloqueio Automático:
-A suspensão temporária do direito de uso da arena deve ocorrer automaticamente apenas se o aluno acumular duas ou mais faturas vencidas e não pagas simultaneamente.
-
-### RN002 - Régua de Cobrança e Notificações Preventivas:
- O atraso de uma única fatura ativa não gera o desligamento imediato, mas aciona uma régua de notificações automáticas para incentivar a adimplência antes do bloqueio definitivo:
-No dia do vencimento: Envio de lembrete de cobrança preventiva.
-* **Após 7 dias de atraso:** Envio do primeiro aviso formal de pendência financeira.
-* **Após 14 dias de atraso:** Envio do segundo aviso, alertando sobre a proximidade do teto de tolerância do sistema.
-* **Após 21 dias de atraso:** Envio do último alerta de notificação extrajudicial informando sobre a iminência da suspensão dos serviços caso uma nova fatura venha a vencer.
-
-
-### RN003 - Desbloqueio Dinâmico e Instantâneo:
-A reativação da conta e a liberação imediata do acesso do aluno às quadras e reservas ocorrem de forma automatizada assim que o total de parcelas vencidas restantes no sistema for estritamente menor que duas.
