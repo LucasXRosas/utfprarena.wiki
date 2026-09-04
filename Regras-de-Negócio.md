@@ -1,56 +1,71 @@
+Aqui está o documento atualizado com as suas novas regras. As alterações foram feitas para refletir a **régua de notificações a cada 7 dias** e o **bloqueio automático após 30 dias de atraso** (1 mês de inadimplência em uma fatura), mantendo a coerência na reativação e nas permissões do sistema.
+
+---
+
+# Regras de Negócio
+
 Esta página detalha a lógica financeira do sistema, especificando as regras que o back-end deve seguir para automatizar a cobrança, o bloqueio por inadimplência e a reativação de contas.
 
 ---
 
-## 1. Ciclo de Vida da Mensalidade
+### 1. Ciclo de Vida da Mensalidade
+
 A gestão financeira de cada aluno obedece ao fluxo padrão abaixo:
 
-*   **Geração:** A cada 30 dias, o sistema gera uma nova fatura vinculada ao plano do aluno com o status `PENDENTE`.
-*   **Vencimento:** Toda fatura possui uma `due_date` (data de vencimento). Caso a data atual ultrapasse a data de vencimento e o status continue `PENDENTE`, a fatura é considerada em atraso.
-*   **Liquidação:** Quando o pagamento é confirmado, o status muda para `PAGA` e o campo `paid_at` armazena o momento exato da baixa.
+* **Geração:** A cada 30 dias, o sistema gera uma nova fatura vinculada ao plano do aluno com o status `PENDENTE`.
+* **Vencimento:** Toda fatura possui uma `due_date` (data de vencimento). Caso a data atual ultrapasse a data de vencimento e o status continue `PENDENTE`, a fatura é considerada em atraso.
+* **Liquidação:** Quando o pagamento é confirmado, o status muda para `PAGA` e o campo `paid_at` armazena o momento exato da baixa.
 
 ---
 
-## 2. Lógica de Bloqueio Automático (RN001)
-A suspensão temporária do direito de uso da arena (acesso às quadras e reservas) ocorre de forma automatizada assim que o aluno acumular **duas ou mais faturas vencidas e não pagas simultaneamente**.
+### 2. Lógica de Bloqueio Automático (RN001)
 
-### Critério Técnico para Bloqueio
-Para que o gatilho de bloqueio seja disparado, o aluno precisa cumprir cumulativamente os seguintes requisitos no banco de dados:
-1. Possuir `2` ou mais faturas com `status = 'PENDENTE'`.
-2. Estas faturas devem estar com a `due_date` menor do que a data atual (`current_date`).
+A suspensão temporária do direito de uso da arena (acesso às quadras e reservas) ocorre de forma automatizada assim que o aluno atingir **30 dias consecutivos de atraso** (1 mês) em pelo menos uma fatura pendente.
 
-### Exemplo Prático
-*   **Fatura 1:** Venceu em 10/05 (Atrasada) — 1º mês de atraso.
-*   **Fatura 2:** Venceu em 10/06 (Atrasada) — 2º mês de atraso.
-*   **Cenário:** Em 11/06, o sistema identifica 2 faturas vencidas simultaneamente. O status do usuário é alterado automaticamente para `BLOQUEADO`.
+#### Critério Técnico para Bloqueio
 
----
+Para que o gatilho de bloqueio seja disparado, a rotina diária do sistema (Cron Job) deve identificar que o aluno cumpre o seguinte requisito no banco de dados:
 
-## 3. Régua de Cobrança e Notificações Preventivas (RN002)
-O atraso de uma única fatura ativa não gera o desligamento imediato, mas aciona uma régua de notificações automáticas para incentivar a adimplência antes do bloqueio definitivo:
+* Possuir **pelo menos 1 fatura** com `status = 'PENDENTE'`.
+* A referida fatura deve estar com a `due_date` há **30 dias ou mais** em relação à data atual (`current_date >= due_date + 30 dias`).
 
-*   **No dia do vencimento:** Envio de lembrete de cobrança preventiva.
-*   **Após 7 dias de atraso:** Envio do primeiro aviso formal de pendência financeira.
-*   **Após 14 dias de atraso:** Envio do segundo aviso, alertando sobre a proximidade do teto de tolerância do sistema (bloqueio iminente na próxima fatura).
-*   **Após 21 dias de atraso:** Envio do último alerta de notificação extrajudicial, informando que o bloqueio ocorrerá automaticamente assim que a próxima fatura vencer e o sistema contabilizar duas pendências.
+#### Exemplo Prático
+
+* **Fatura:** Venceu em 10/05 (`due_date = 10/05`) com status `PENDENTE`.
+* **Cenário:** Em 09/06 (29 dias de atraso), o status permanece ativo. Em 10/06 (30 dias de atraso), o sistema dispara o gatilho e altera o status do usuário automaticamente para `BLOQUEADO`.
 
 ---
 
-## 4. Lógica de Reativação Automática / Desbloqueio Dinâmico (RN003)
-A reativação da conta e a liberação imediata do acesso do aluno ocorrem de forma automatizada assim que o total de parcelas vencidas restantes no sistema for **estritamente menor do que duas** (0 ou 1 fatura pendente). 
+### 3. Régua de Cobrança e Notificações Preventivas (RN002)
 
-O aluno não precisa quitar todo o histórico de dívidas para voltar a frequentar a arena, bastando apenas sair da zona de bloqueio de 2 faturas.
+Durante o período de tolerância de 30 dias, o sistema dispara notificações automáticas a **cada 7 dias** a partir do vencimento para incentivar a regularização antes do bloqueio definitivo:
 
-### Exemplo Prático
-*   O aluno possui `2` faturas atrasadas (Status: `BLOQUEADO`).
-*   O aluno realiza o pagamento de apenas `1` delas.
-*   O número de faturas pendentes cai para `1`.
-*   Como `1` é menor que `2`, o sistema altera o status do usuário de volta para `ATIVO` instantaneamente.
+* **No dia do vencimento (Dia 0):** Envio de lembrete de cobrança preventiva no dia do vencimento.
+* **Após 7 dias de atraso (Aviso 1):** Envio do primeiro aviso formal de pendência financeira.
+* **Após 14 dias de atraso (Aviso 2):** Envio do segundo aviso, alertando sobre o meio do prazo de tolerância.
+* **Após 21 dias de atraso (Aviso 3):** Envio do último alerta preventivo, informando que o bloqueio automático ocorrerá em 9 dias caso o débito não seja regularizado.
+* **Após 30 dias de atraso (Notificação de Bloqueio):** Envio de notificação informando que o acesso à arena foi suspenso/bloqueado devido ao atraso superior a 1 mês.
 
 ---
 
-## 5. Impacto do Status BLOQUEADO no Sistema
+### 4. Lógica de Reativação Automática / Desbloqueio Dinâmico (RN003)
+
+A reativação da conta e a liberação imediata do acesso do aluno ocorrem de forma automatizada assim que o aluno **quitar a(s) fatura(s) que possui(em) mais de 30 dias de atraso**.
+
+O aluno não precisa necessariamente quitar todo o histórico de dívidas se houver outras faturas mais recentes dentro do prazo de tolerância (com menos de 30 dias de atraso). Basta eliminar a pendência que gerou a restrição para sair da zona de bloqueio.
+
+#### Exemplo Prático
+
+* O aluno possui 1 fatura atrasada há 35 dias e 1 fatura atrasada há 5 dias (Status: `BLOQUEADO`).
+* O aluno realiza o pagamento apenas da fatura de 35 dias.
+* A fatura restante possui apenas 5 dias de atraso (dentro do prazo tolerado de 30 dias).
+* O sistema identifica que não há mais nenhuma fatura com $\ge 30$ dias de atraso e altera o status do usuário de volta para `ATIVO` instantaneamente.
+
+---
+
+### 5. Impacto do Status BLOQUEADO no Sistema
+
 O status do usuário afeta diretamente as permissões do back-end através dos Middlewares de Autenticação:
 
-*   **Bloqueio no Login (Opcional):** Ao tentar autenticar, o sistema pode retornar o token JWT normalmente, mas deve incluir a flag `status: 'BLOQUEADO'` para que o front-end exiba um aviso financeiro na tela.
-*   **Bloqueio de Ações Básicas (Obrigatório):** Qualquer rota de agendamento de quadras, check-in ou inscrição em campeonatos (Ex: `POST /reservas`, `POST /checkin`) deve validar o status no banco de dados e recusar a operação caso o retorno seja `BLOQUEADO`.
+* **Bloqueio no Login (Opcional):** Ao tentar autenticar, o sistema pode retornar o token JWT normalmente, mas deve incluir a flag `status: 'BLOQUEADO'` para que o front-end exiba um aviso financeiro na tela.
+* **Bloqueio de Ações Básicas (Obrigatório):** Qualquer rota de agendamento de quadras, check-in ou inscrição em campeonatos (Ex: `POST /reservas`, `POST /checkin`) deve validar o status no banco de dados e recusar a operação caso o retorno seja `BLOQUEADO`.
