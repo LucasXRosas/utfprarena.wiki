@@ -4,7 +4,7 @@ Esta é a Wiki oficial do Gerenciamento de Arena de Beach Tennis! Este projeto c
 
 Use o menu abaixo para navegar pelas seções:
 
-1.  **[Descrição do Projeto](./https://github.com/LucasXRosas/utfprarena/wiki/1-%E2%80%90-Descri%C3%A7%C3%A3o-do-Projeto)**
+1.  **[Descrição do Projeto](./descricao-do-projeto)**
 * **[Arquitetura e Engenharia](./arquitetura-e-engenharia)**
 * **[Modelo do Banco de Dados](./modelo-do-banco-de-dados)**
 * **[Regras de Negócio](./regras-de-negócio)**
