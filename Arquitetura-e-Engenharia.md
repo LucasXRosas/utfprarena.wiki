@@ -47,3 +47,66 @@ try {
     fwrite(STDERR, "[" . date('Y-m-d H:i:s') . "] ERRO: " . $e->getMessage() . "\n");
     exit(1);
 }
+
+### 2. Gatilho de Desbloqueio Automático (Service PHP)
+Método responsável por dar baixa no pagamento em PHP e verificar instantaneamente se o número de faturas pendentes caiu abaixo do limite permitido (ex: menos de 2 faturas abertas) para reativar o aluno de forma automatizada.
+
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use PDO;
+
+class DesbloqueioUsuarioService
+{
+    private PDO $db;
+
+    public function __construct(PDO $db)
+    {
+        $this->db =$db;
+    }
+
+    /**
+     * Registra o pagamento de uma fatura e reativa o usuário caso a inadimplência seja quitada.
+     */
+    public function registrarPagamento(int $faturaId, int$usuarioId): bool
+    {
+        $this->db->beginTransaction();
+
+        try {
+            // 1. Marcar fatura como paga
+            $stmt =$this->db->prepare("
+                UPDATE faturas 
+                SET status = 'PAGA', data_pagamento = NOW() 
+                WHERE id = :fatura_id AND usuario_id = :usuario_id
+            ");
+            $stmt->execute([':fatura_id' => $faturaId, ':usuario_id' =>$usuarioId]);
+
+            // 2. Verificar quantidade de faturas ainda pendentes/vencidas
+            $stmtCount =$this->db->prepare("
+                SELECT COUNT(*) 
+                FROM faturas 
+                WHERE usuario_id = :usuario_id AND status = 'PENDENTE' AND data_vencimento < CURRENT_DATE()
+            ");
+            $stmtCount->execute([':usuario_id' =>$usuarioId]);
+            $faturasPendentes = (int)$stmtCount->fetchColumn();
+
+            // 3. Se houver menos de 2 faturas pendentes, reativa o usuário
+            if ($faturasPendentes < 2) {
+                $stmtReativar =$this->db->prepare("
+                    UPDATE usuarios 
+                    SET status = 'ATIVO', motivo_bloqueio = NULL 
+                    WHERE id = :usuario_id
+                ");
+                $stmtReativar->execute([':usuario_id' =>$usuarioId]);
+            }
+
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $e) {$this->db->rollBack();
+            throw $e;
+        }
+    }
+}
