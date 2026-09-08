@@ -9,4 +9,4 @@ Esta página apresenta os responsáveis pelo desenvolvimento, manutenção e evo
 | Foto | Nome | Função / Responsabilidade | GitHub |
 | :---: | :--- | :--- | :---: |
 | <img src="https://github.com/gabrielgoettenauer.png" width="80px;" style="border-radius: 50%;" alt="Foto de Gabriel Goettenauer"/> | **Gabriel Goettenauer** | Desenvolvedor / Mantenedor | [@gabrielgoettenauer](https://github.com/gabrielgoettenauer) |
-| <img src="https://github.com/lucasrosa.png" width="80px;" style="border-radius: 50%;" alt="Foto de Lucas Rosa"/> | **Lucas Rosa** | Desenvolvedor / Mantenedor | [@lucasrosa](https://github.com/lucasrosa) |
+| <img src="https://github.com/LucasXRosas.png" width="80px;" style="border-radius: 50%;" alt="Foto de Lucas Rosa"/> | **Lucas Rosa** | Desenvolvedor / Mantenedor | [@LucasXRosas](https://github.com/LucasXRosas) |
