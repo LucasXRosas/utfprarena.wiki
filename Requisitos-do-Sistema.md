@@ -20,10 +20,10 @@ Os requisitos funcionais descrevem as ações que o sistema deve ser capaz de ex
 * **RF007 - Histórico Financeiro Individual:** Disponibilizar ao aluno a consulta detalhada de suas parcelas e faturas com os respectivos status de pagamento.
 
 ### Módulo de Controle de Acesso
-* **RF008 - Verificação Automática de Acesso:** Validar o status cadastral e financeiro (Ativo/Bloqueado) de forma automatizada tanto nas barreiras de controle de ingresso físico na arena quanto nas tentativas de reservas de quadras
+* **RF008 - Verificação Automática de Acesso:** Validar o status cadastral e financeiro (Ativo/Bloqueado) de forma automatizada tanto nas barreiras de controle de ingresso físico na arena quanto nas tentativas de reservas de quadras.
 * **RF009 - Bloqueio Automatizado por Inadimplência:** Alterar o status do aluno para 'BLOQUEADO' caso as regras financeiras de corte sejam estouradas.
 * **RF010 - Reativação Automática de Cadastro:**  Restabelecer o status do aluno para 'ATIVO' 
-imediatamente após a regularização das pendências totalitárias obrigatórias
+imediatamente após a regularização das pendências totais.
 
 ---
 
