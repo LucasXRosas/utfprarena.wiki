@@ -51,6 +51,7 @@ try {
 ### 2. Gatilho de Desbloqueio Automático (Service PHP)
 Método responsável por dar baixa no pagamento em PHP e verificar instantaneamente se o número de faturas pendentes caiu abaixo do limite permitido (ex: menos de 2 faturas abertas) para reativar o aluno de forma automatizada.
 
+```php
 <?php
 
 declare(strict_types=1);
@@ -110,3 +111,4 @@ class DesbloqueioUsuarioService
         }
     }
 }
+```
