@@ -9,4 +9,4 @@ Use o menu abaixo para navegar pelas seções:
 * **[Modelo do Banco de Dados](./modelo-do-banco-de-dados)**
 * **[Regras de Negócio](./regras-de-negócio)**
 * **[Requisitos do Sistema](./requisitos-do-sistema)**
-* **[Mantenedor](./mantenedor)**
+* **[Mantenedores](./mantenedores)**
