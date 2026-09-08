@@ -21,10 +21,29 @@ O gerenciamento de pacotes do projeto é feito através do **Composer**. O arqui
 ## Implementação das Regras de Negócio em PHP
 
 ### 1. Rotina de Verificação e Bloqueio (Script para CLI/Cron Job)
-Este script PHP deve ser configurado no servidor (Crontab do Linux) para rodar todas as madrugadas de forma automatizada. Ele busca no banco de dados todos os usuários que violam a regra de inadimplência.
+Este script PHP deve ser configurado no servidor (Crontab do Linux) para rodar todas as madrugadas de forma automatizada (ex: `0 2 * * * php /caminho/projeto/cron/verificar_bloqueios.php`). Ele busca no banco de dados todos os usuários que violam a regra de inadimplência e aplica o bloqueio de acesso.
 
+```php
+<?php
 
----
+declare(strict_types=1);
 
-### 2. Gatilho de Desbloqueio Automático (Service PHP)
-Método responsável por dar baixa no pagamento em PHP e verificar instantaneamente se o número de faturas pendentes caiu abaixo de 2 para reativar o aluno.
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use App\Services\BloqueioUsuarioService;
+use App\Database\Connection;
+
+try {
+    echo "[" . date('Y-m-d H:i:s') . "] Iniciando rotina de verificação de inadimplência...\n";
+
+    $pdo = Connection::getInstance();
+    $bloqueioService = new BloqueioUsuarioService($pdo);
+
+    $totalBloqueados =$bloqueioService->processarUsuariosInadimplentes();
+
+    echo "[" . date('Y-m-d H:i:s') . "] Processo concluído com sucesso. Total de alunos bloqueados: {$totalBloqueados}\n";
+    exit(0);
+} catch (\Throwable $e) {
+    fwrite(STDERR, "[" . date('Y-m-d H:i:s') . "] ERRO: " . $e->getMessage() . "\n");
+    exit(1);
+}
