@@ -29,3 +29,10 @@ stateDiagram-v2
     GerarPrimeiraMensalidade --> DefineStatusAtivoAluno: Inicializar ciclo financeiro
     DefineStatusAtivoAluno --> [*]: Status = ATIVO
 
+## Detalhamento Textual
+1. Início: O Gestor da Arena acessa o módulo de cadastro.
+2. Entrada de Dados: Insere informações cadastrais do usuário (Nome, CPF, E-mail, Telefone).
+3. Decisão de Perfil (Aluno vs. Professor):
+*  Caminho A (Professor): O sistema cadastra o perfil sem gerar cobranças ou mensalidades recorrentes. O status do perfil é definido como ATIVO.
+*  Caminho B (Aluno): O sistema cadastra o aluno e exige obrigatoriamente a vinculação com um Professor responsável da Arena.
+4. Inicialização do Aluno: O sistema gera o primeiro ciclo de mensalidade e define o status inicial do aluno como ATIVO.
