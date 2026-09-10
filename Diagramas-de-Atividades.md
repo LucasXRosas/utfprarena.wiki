@@ -28,6 +28,7 @@ stateDiagram-v2
     VincularProfessor --> GerarPrimeiraMensalidade: Exigir e associar Professor responsável
     GerarPrimeiraMensalidade --> DefineStatusAtivoAluno: Inicializar ciclo financeiro
     DefineStatusAtivoAluno --> [*]: Status = ATIVO
+```
 
 ## Detalhamento Textual
 1. Início: O Gestor da Arena acessa o módulo de cadastro.
