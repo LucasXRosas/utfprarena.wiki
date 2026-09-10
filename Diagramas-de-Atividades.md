@@ -68,6 +68,6 @@ stateDiagram-v2
 * Monitoramento de Vencimento: O sistema monitora de forma continuada a data limite do plano do aluno.
 * Notificação Prévia: Faltando $X$ dias para o fim da mensalidade, o sistema dispara um aviso prévio notificando a proximidade do faturamento.
 * Seleção da Forma de Pagamento: O aluno escolhe a modalidade para efetuar o pagamento:
-> * PIX: O sistema gera o código Copia e Cola / QR Code com payload dinâmico.
+    * PIX: O sistema gera o código Copia e Cola / QR Code com payload dinâmico.
 
 
