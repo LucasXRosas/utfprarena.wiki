@@ -34,8 +34,8 @@ stateDiagram-v2
 1. Início: O Gestor da Arena acessa o módulo de cadastro.
 2. Entrada de Dados: Insere informações cadastrais do usuário (Nome, CPF, E-mail, Telefone).
 3. Decisão de Perfil (Aluno vs. Professor):
-*  Caminho A (Professor): O sistema cadastra o perfil sem gerar cobranças ou mensalidades recorrentes. O status do perfil é definido como ATIVO.
-*  Caminho B (Aluno): O sistema cadastra o aluno e exige obrigatoriamente a vinculação com um Professor responsável da Arena.
+* Caminho A (Professor): O sistema cadastra o perfil sem gerar cobranças ou mensalidades recorrentes. O status do perfil é definido como ATIVO.
+* Caminho B (Aluno): O sistema cadastra o aluno e exige obrigatoriamente a vinculação com um Professor responsável da Arena.
 4. Inicialização do Aluno: O sistema gera o primeiro ciclo de mensalidade e define o status inicial do aluno como ATIVO.
 
 ---
@@ -65,9 +65,9 @@ stateDiagram-v2
 ```
 
 ## Detalhamento Textual
-*  Monitoramento de Vencimento: O sistema monitora de forma continuada a data limite do plano do aluno.
-*  Notificação Prévia: Faltando $X$ dias para o fim da mensalidade, o sistema dispara um aviso prévio notificando a proximidade do faturamento.
-*  Seleção da Forma de Pagamento: O aluno escolhe a modalidade para efetuar o pagamento:
-  *  PIX: O sistema gera o código Copia e Cola / QR Code com payload dinâmico.
+* Monitoramento de Vencimento: O sistema monitora de forma continuada a data limite do plano do aluno.
+* Notificação Prévia: Faltando $X$ dias para o fim da mensalidade, o sistema dispara um aviso prévio notificando a proximidade do faturamento.
+* Seleção da Forma de Pagamento: O aluno escolhe a modalidade para efetuar o pagamento:
+> * PIX: O sistema gera o código Copia e Cola / QR Code com payload dinâmico.
 
 
