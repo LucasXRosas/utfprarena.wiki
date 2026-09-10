@@ -2,7 +2,7 @@ Esta página apresenta os Diagramas de Atividades da API **Arena UTFPR**, elabor
 
 ---
 
-# Vídeos
+# Vídeo Descritivo
 > Em criação...
 ---
 
