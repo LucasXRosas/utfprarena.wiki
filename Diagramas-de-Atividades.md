@@ -1,5 +1,5 @@
 # Vídeos
-
+> Em criação...
 ---
 
 # Sobre as atividades e diagramas
@@ -69,5 +69,86 @@ stateDiagram-v2
 * Notificação Prévia: Faltando $X$ dias para o fim da mensalidade, o sistema dispara um aviso prévio notificando a proximidade do faturamento.
 * Seleção da Forma de Pagamento: O aluno escolhe a modalidade para efetuar o pagamento:
     * PIX: O sistema gera o código Copia e Cola / QR Code com payload dinâmico.
+    * Cartão de Crédito/Débito: O sistema processa a transação financeira junto à adquirente/gateway.
+* Confirmação e Baixa:
+    * O sistema recebe a confirmação do pagamento (via retorno de Webhook do gateway ou por baixa manual registrada pelo gestor).
+    * O sistema registra a baixa do pagamento e altera a fatura para o status PAGO.
+* Manutenção de Acesso: O cadastro do aluno é mantido com status ATIVO e o ciclo de 30 dias da mensalidade é renovado.
 
+---
 
+## Atividade 3: Régua de Inadimplência e Bloqueio Automático
+
+Esta atividade mapeia a verificação diária de pendências financeiras, a régua gradual de cobrança preventiva conforme o tempo de atraso, o bloqueio automatizado do acesso e o fluxo de reativação instantânea mediante quitação dos débitos.
+
+### Diagrama UML
+
+```mermaid
+stateDiagram-v2
+    [*] --> ChecagemDiaria: Cron Job roda diariamente (Madrugada)
+    ChecagemDiaria --> ValidarAtraso: Verificar faturas com vencimento ultrapassado
+    
+    state ValidarAtraso <<choice>>
+    ValidarAtraso --> Aviso7Dias: [Atraso == 7 dias]
+    ValidarAtraso --> Aviso14Dias: [Atraso == 14 dias]
+    ValidarAtraso --> Aviso21Dias: [Atraso == 21 dias]
+    ValidarAtraso --> ExecutarBloqueio: [Atraso >= 30 dias (1 Mês)]
+    ValidarAtraso --> [*]: [Sem pendências gravosas]
+    
+    Aviso7Dias --> [*]: Disparar 1º Aviso (WhatsApp / E-mail)
+    Aviso14Dias --> [*]: Disparar 2º Aviso (WhatsApp / E-mail)
+    Aviso21Dias --> [*]: Disparar 3º Aviso (WhatsApp / E-mail)
+    
+    ExecutarBloqueio --> NegarAcesso: Alterar status do aluno para BLOQUEADO
+    NegarAcesso --> AguardarQuitacao: Restringir agendamentos e catraca física
+    
+    AguardarQuitacao --> DesbloqueioInstantaneo: Aluno efetua pagamento em atraso
+    DesbloqueioInstantaneo --> [*]: Chamar Baixa de Mensalidade e alterar status para ATIVO
+```
+
+## Detalhamento Textual
+
+* Checagem Diária de Inadimplência: O sistema executa uma varredura diária automatizada (processamento de madrugada) para verificar faturas em aberto após o vencimento.
+* Ciclo de Cobrança / Régua de Avisos:
+   * 7 dias de atraso (Semana 1): O sistema dispara o 1º Aviso de Inadimplência (via WhatsApp/E-mail).
+   * 14 dias de atraso (Semana 2): O sistema dispara o 2º Aviso de Inadimplência.
+   * 21 dias de atraso (Semana 3): O sistema dispara o 3º Aviso de Inadimplência.
+* Bloqueio Automático de Acesso (30 Dias / 1 Mês de Atraso):
+   * Caso o pagamento não seja identificado ao completar 30 dias de atraso, o sistema altera automaticamente o status do aluno para BLOQUEADO.
+   * Ação na Arena: O acesso às quadras e a validação de entrada na catraca física são negados para o aluno.
+* Desbloqueio (Reativação Instantânea):
+   * Caso o aluno efetue o pagamento da pendência em atraso, a atividade de Baixa de Mensalidade é acionada e o status retorna para ATIVO instantaneamente.
+
+---
+
+# Uso de Inteligência Artificial
+
+No desenvolvimento da Entrega 2, foram utilizadas ferramentas de Inteligência Artificial Generativa para validação da notação UML, refinamento da lógica de estados e conversão dos requisitos para sintaxe Mermaid.js.
+
+## Ferramentas Utilizadas
+
+Gemini: Utilizados no apoio à estruturação dos diagramas de atividades UML, alinhamento dos nós de decisão e garantia de conformidade com a literatura de modelagem orientada a objetos.
+
+## Finalidades do Uso
+
+1. Modelagem e Estruturação de UML: Mapeamento dos cenários de uso para identificar pontos de decisão (<<choice>>), guardas de transição e fluxos alternativos.
+2. Geração e Validação em Mermaid.js: Conversão das regras textuais dos processos para código de diagramação gráfica interpretado nativamente pela Wiki do GitHub.
+3. Conformidade Metodológica: Verificação das convenções UML baseadas na literatura recomendada da disciplina (Análise e Design Orientados a Objetos para Sistemas de Informação).
+
+## Exemplos de Prompts e Resultados
+### Exemplo 1: Mapeamento da Decisão de Perfil no Cadastro
+* Prompt Enviado:
+
+"Como representar em um Diagrama de Atividades UML no Mermaid.js um ponto de decisão no cadastro onde o perfil 'Professor' é ativado diretamente sem cobrança e o perfil 'Aluno' exige o vínculo com um professor e gera a primeira fatura?"
+
+* Resultado Obtido:
+A IA gerou o diagrama com o elemento <<choice>> conectando as duas ramificações exclusivas e detalhando as ações específicas de cada perfil até a transição para o estado final.
+
+### Exemplo 2: Estruturação da Régua de Inadimplência em Cron Job
+* Prompt Enviado:
+
+"Escreva um diagrama de atividades em Mermaid.js indicando uma rotina diária de checagem financeira que dispara notificações aos 7, 14 e 21 dias de atraso, bloqueia o usuário aos 30 dias e reativa o acesso instantaneamente após a baixa da fatura."
+
+* Resultado Obtido:
+
+A IA produziu a estrutura gráfica da Atividade 3 com a ramificação baseada nas janelas temporais de atraso e o ciclo de desbloqueio vinculado à Baixa de Mensalidade.
