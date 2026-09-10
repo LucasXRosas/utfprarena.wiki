@@ -37,3 +37,37 @@ stateDiagram-v2
 *  Caminho A (Professor): O sistema cadastra o perfil sem gerar cobranças ou mensalidades recorrentes. O status do perfil é definido como ATIVO.
 *  Caminho B (Aluno): O sistema cadastra o aluno e exige obrigatoriamente a vinculação com um Professor responsável da Arena.
 4. Inicialização do Aluno: O sistema gera o primeiro ciclo de mensalidade e define o status inicial do aluno como ATIVO.
+
+---
+
+## Atividade 2: Processo de Cobrança e Baixa de Mensalidade
+
+Esta atividade detalha o ciclo de vida do faturamento regular, a notificação prévia ao aluno, a escolha e processamento da forma de pagamento (PIX ou Cartão) e o recebimento de confirmações via Webhook ou baixa manual executada pelo gestor.
+
+### Diagrama UML
+
+```mermaid
+stateDiagram-v2
+    [*] --> MonitorarVencimento: Sistema monitora data limite do plano
+    MonitorarVencimento --> DispararAvisoPrevio: Faltando X dias para o vencimento
+    DispararAvisoPrevio --> SelecionarFormaPagamento: Aluno recebe notificação
+    
+    state SelecionarFormaPagamento <<choice>>
+    SelecionarFormaPagamento --> ProcessarPIX: [Opção == PIX]
+    SelecionarFormaPagamento --> ProcessarCartao: [Opção == Cartão de Crédito/Débito]
+    
+    ProcessarPIX --> AguardarConfirmacao: Gerar QR Code / Copia e Cola dinâmico
+    ProcessarCartao --> AguardarConfirmacao: Enviar transação para adquirente/gateway
+    
+    AguardarConfirmacao --> RegistrarBaixa: Receber confirmação (Webhook ou Baixa Manual)
+    RegistrarBaixa --> RenovacaoCiclo: Alterar status da fatura para PAGO
+    RenovacaoCiclo --> [*]: Manter aluno ATIVO e renovar ciclo de 30 dias
+```
+
+## Detalhamento Textual
+*  Monitoramento de Vencimento: O sistema monitora de forma continuada a data limite do plano do aluno.
+*  Notificação Prévia: Faltando $X$ dias para o fim da mensalidade, o sistema dispara um aviso prévio notificando a proximidade do faturamento.
+*  Seleção da Forma de Pagamento: O aluno escolhe a modalidade para efetuar o pagamento:
+  *  PIX: O sistema gera o código Copia e Cola / QR Code com payload dinâmico.
+
+
