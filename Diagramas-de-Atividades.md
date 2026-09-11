@@ -192,24 +192,24 @@ Gemini: Utilizados no apoio à estruturação dos diagramas de atividades UML, a
 
 ## Finalidades do Uso
 
-1. Modelagem e Estruturação de UML: Mapeamento dos cenários de uso para identificar pontos de decisão (<<choice>>), guardas de transição e fluxos alternativos.
-2. Geração e Validação em Mermaid.js: Conversão das regras textuais dos processos para código de diagramação gráfica interpretado nativamente pela Wiki do GitHub.
-3. Conformidade Metodológica: Verificação das convenções UML baseadas na literatura recomendada da disciplina (Análise e Design Orientados a Objetos para Sistemas de Informação).
+1. Modelagem Metodológica UML: Ajuste dos diagramas conceituais para atender às diretrizes do livro Análise e Design Orientados a Objetos para Sistemas de Informação (Raul Sidnei Wazlawick)..
+2. Sintaxe e Renderização em Mermaid.js: Conversão de estruturas de raias (Partitions), concorrência (Fork/Join) e estados de objetos para código gráfico compatível com o GitHub Wiki.
+3. CEscrita da Documentação: Estruturação dos textos explicativos e detalhamento textual correspondente a cada nó dos diagramas.
 
 ## Exemplos de Prompts e Resultados
-### Exemplo 1: Mapeamento da Decisão de Perfil no Cadastro
+### Exemplo 1: Adaptação para Raias de Divisão (Swimlanes)
 * Prompt Enviado:
 
-"Como representar em um Diagrama de Atividades UML no Mermaid.js um ponto de decisão no cadastro onde o perfil 'Professor' é ativado diretamente sem cobrança e o perfil 'Aluno' exige o vínculo com um professor e gera a primeira fatura?"
+"Como organizar um Diagrama de Atividades UML no Mermaid.js utilizando raias (partitions) para separar as ações executadas pelo Gestor da Arena, pela API e pelo Banco de Dados conforme a metodologia do livro do Raul Wazlawick?"
 
 * Resultado Obtido:
-A IA gerou o diagrama com o elemento <<choice>> conectando as duas ramificações exclusivas e detalhando as ações específicas de cada perfil até a transição para o estado final.
+A IA estruturou o diagrama utilizando blocos de estado como partições lógicas (state "API / Sistema" as Sistema), isolando as responsabilidades de cada componente e ator do sistema.
 
-### Exemplo 2: Estruturação da Régua de Inadimplência em Cron Job
+### Exemplo 2: Garfo e Junção para Disparos Concorrentes
 * Prompt Enviado:
 
-"Escreva um diagrama de atividades em Mermaid.js indicando uma rotina diária de checagem financeira que dispara notificações aos 7, 14 e 21 dias de atraso, bloqueia o usuário aos 30 dias e reativa o acesso instantaneamente após a baixa da fatura."
+"Modele em UML uma barra de garfo (fork) e junção (join) para disparar notificações por E-mail e Push em paralelo quando uma fatura estiver próxima do vencimento."
 
 * Resultado Obtido:
 
-A IA produziu a estrutura gráfica da Atividade 3 com a ramificação baseada nas janelas temporais de atraso e o ciclo de desbloqueio vinculado à Baixa de Mensalidade.
+A IA gerou a notação com os estados <<fork>> e <<join>> para representar a concorrência assíncrona do envio de mensagens antes de retornar ao fluxo principal do usuário.
