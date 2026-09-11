@@ -82,28 +82,44 @@ Esta atividade mapeia a verificação diária de pendências financeiras, a rég
 
 ### Diagrama UML
 
-```mermaid
+´´´mermaid
 stateDiagram-v2
-    [*] --> ChecagemDiaria: Cron Job roda diariamente (Madrugada)
-    ChecagemDiaria --> ValidarAtraso: Verificar faturas com vencimento ultrapassado
-    
-    state ValidarAtraso <<choice>>
-    ValidarAtraso --> Aviso7Dias: [Atraso == 7 dias]
-    ValidarAtraso --> Aviso14Dias: [Atraso == 14 dias]
-    ValidarAtraso --> Aviso21Dias: [Atraso == 21 dias]
-    ValidarAtraso --> ExecutarBloqueio: [Atraso >= 30 dias (1 Mês)]
-    ValidarAtraso --> [*]: [Sem pendências gravosas]
-    
-    Aviso7Dias --> [*]: Disparar 1º Aviso (WhatsApp / E-mail)
-    Aviso14Dias --> [*]: Disparar 2º Aviso (WhatsApp / E-mail)
-    Aviso21Dias --> [*]: Disparar 3º Aviso (WhatsApp / E-mail)
-    
-    ExecutarBloqueio --> NegarAcesso: Alterar status do aluno para BLOQUEADO
-    NegarAcesso --> AguardarQuitacao: Restringir agendamentos e catraca física
-    
-    AguardarQuitacao --> DesbloqueioInstantaneo: Aluno efetua pagamento em atraso
-    DesbloqueioInstantaneo --> [*]: Chamar Baixa de Mensalidade e alterar status para ATIVO
-```
+    state "Processo Agendado / Cron" as Cron {
+        [*] --> ChecagemInadimplencia: Executa na madrugada (02:00h)
+        ChecagemInadimplencia --> AvaliarDiasAtraso: Buscar faturas vencidas
+    }
+
+    state "API / Sistema" as Sistema {
+        state AvaliarDiasAtraso <<choice>>
+        AvaliarDiasAtraso --> Regua7Dias: [Atraso == 7 dias]
+        AvaliarDiasAtraso --> Regua14Dias: [Atraso == 14 dias]
+        AvaliarDiasAtraso --> Regua21Dias: [Atraso == 21 dias]
+        AvaliarDiasAtraso --> AplicarBloqueio: [Atraso >= 30 dias ou >= 2 Faturas Vencidas]
+        AvaliarDiasAtraso --> MergeRegua: [Sem critérios de ação hoje]
+
+        Regua7Dias --> EnviarAviso1: Disparar 1º Lembrete
+        Regua14Dias --> EnviarAviso2: Disparar 2º Lembrete
+        Regua21Dias --> EnviarAviso3: Disparar 3º Lembrete
+        
+        EnviarAviso1 --> MergeRegua
+        EnviarAviso2 --> MergeRegua
+        EnviarAviso3 --> MergeRegua
+
+        state MergeRegua <<choice>>
+        MergeRegua --> [*]: Finalizar varredura do dia
+
+        AplicarBloqueio --> AlterarEstadoAluno: Atualizar [Usuario: BLOQUEADO]
+        AlterarEstadoAluno --> NotificarBloqueio: Enviar aviso de suspensão ao aluno
+        NotificarBloqueio --> BloquearCatraca: Negar requisições do endpoint CheckAccess
+    }
+
+    state "Fluxo Reativo de Quitacao" as Reativacao {
+        BloquearCatraca --> AguardarPagamento: Aluno impedido de acessar
+        AguardarPagamento --> IdentificarQuitacao: Aluno quita débitos em atraso
+        IdentificarQuitacao --> DesbloqueioInstantaneo: Executa Baixa de Mensalidade
+        DesbloqueioInstantaneo --> [*]: Restabelecer [Usuario: ATIVO]
+    }
+´´
 
 ## Detalhamento Textual
 
