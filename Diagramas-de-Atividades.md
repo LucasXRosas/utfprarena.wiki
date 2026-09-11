@@ -14,19 +14,39 @@ Esta atividade descreve o fluxo de cadastro de usuários (Alunos e Professores) 
 
 ```mermaid
 stateDiagram-v2
-    [*] --> InserirDados: Gestor acessa módulo de cadastro
-    InserirDados --> ChecarPerfil: Dados inseridos (Nome, CPF, E-mail, Telefone)
-    
-    state ChecarPerfil <<choice>>
-    ChecarPerfil --> CadastrarProfessor: [Perfil == Professor]
-    ChecarPerfil --> VincularProfessor: [Perfil == Aluno]
-    
-    CadastrarProfessor --> DefineStatusAtivoProf: Cadastrar perfil sem cobranças recorrentes
-    DefineStatusAtivoProf --> [*]: Status = ATIVO
+    state "Gestor da Arena" as Gestor {
+        [*] --> SolicitarCadastro: Acessa módulo de cadastro
+        SolicitarCadastro --> PreencherFormulario: Informa Nome, CPF, E-mail e Telefone
+        PreencherFormulario --> EnviarCadastro: Submete dados cadastrais
+    }
 
-    VincularProfessor --> GerarPrimeiraMensalidade: Exigir e associar Professor responsável
-    GerarPrimeiraMensalidade --> DefineStatusAtivoAluno: Inicializar ciclo financeiro
-    DefineStatusAtivoAluno --> [*]: Status = ATIVO
+    state "API / Sistema" as Sistema {
+        EnviarCadastro --> ValidaFormulario: Recebe e valida dados
+        
+        state ValidaFormulario <<choice>>
+        ValidaFormulario --> ProcessarProf: [Perfil == Professor]
+        ValidaFormulario --> ChecarVinculoProf: [Perfil == Aluno]
+        
+        ChecarVinculoProf --> ExigirVinculo: [Sem Professor Vinculado]
+        ExigirVinculo --> PreencherFormulario: Exibir erro de vínculo obrigatório
+        
+        ChecarVinculoProf --> ProcessarAluno: [Professor Válido Selecionado]
+        
+        ProcessarProf --> CriarUsuarioProf: Persistir perfil Professor
+        ProcessarAluno --> CriarUsuarioAluno: Persistir perfil Aluno e associar Professor
+        
+        CriarUsuarioProf --> EndChoice: Mescla de perfis
+        CriarUsuarioAluno --> GerarPrimeiraFatura: Criar cobrança do 1º ciclo
+        GerarPrimeiraFatura --> EndChoice: Mescla de perfis
+        
+        state EndChoice <<choice>>
+        EndChoice --> FinalizarCadastro: Definir status inicial
+    }
+
+    state "Banco de Dados / Repositório" as BD {
+        FinalizarCadastro --> SalvarRegistro: [Objeto: Usuario (Status = ATIVO)]
+        SalvarRegistro --> [*]: Cadastro Concluído
+    }
 ```
 
 ## Detalhamento Textual
@@ -82,7 +102,7 @@ Esta atividade mapeia a verificação diária de pendências financeiras, a rég
 
 ### Diagrama UML
 
-´´´mermaid
+```mermaid
 stateDiagram-v2
     state "Processo Agendado / Cron" as Cron {
         [*] --> ChecagemInadimplencia: Executa na madrugada (02:00h)
@@ -119,7 +139,7 @@ stateDiagram-v2
         IdentificarQuitacao --> DesbloqueioInstantaneo: Executa Baixa de Mensalidade
         DesbloqueioInstantaneo --> [*]: Restabelecer [Usuario: ATIVO]
     }
-´´´
+```
 
 ## Detalhamento Textual
 
