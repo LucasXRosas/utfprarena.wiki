@@ -84,7 +84,6 @@ Esta atividade mapeia a verificação diária de pendências financeiras, a rég
 
 ´´´mermaid
 stateDiagram-v2
-
     state "Processo Agendado / Cron" as Cron {
         [*] --> ChecagemInadimplencia: Executa na madrugada (02:00h)
         ChecagemInadimplencia --> AvaliarDiasAtraso: Buscar faturas vencidas
