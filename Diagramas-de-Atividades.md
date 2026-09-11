@@ -8,7 +8,7 @@ Esta página apresenta os Diagramas de Atividades da API **Arena UTFPR**, elabor
 
 ## Atividade 1: Gestão de Atores e Vinculação
 
-Esta atividade descreve o fluxo de cadastro de usuários (Alunos e Professores) realizado pelo Gestor da Arena, estabelecendo os relacionamentos obrigatórios e a inicialização de contratos.
+Esta atividade descreve a criação de perfis de acesso pelo Gestor da Arena, mapeando a diferenciação de fluxos entre Alunos e Professores, a obrigatoriedade da vinculação e a instanciação do contrato inicial.
 
 ### Diagrama UML
 
@@ -50,55 +50,80 @@ stateDiagram-v2
 ```
 
 ## Detalhamento Textual
-1. Início: O Gestor da Arena acessa o módulo de cadastro.
-2. Entrada de Dados: Insere informações cadastrais do usuário (Nome, CPF, E-mail, Telefone).
-3. Decisão de Perfil (Aluno vs. Professor):
-* Caminho A (Professor): O sistema cadastra o perfil sem gerar cobranças ou mensalidades recorrentes. O status do perfil é definido como ATIVO.
-* Caminho B (Aluno): O sistema cadastra o aluno e exige obrigatoriamente a vinculação com um Professor responsável da Arena.
-4. Inicialização do Aluno: O sistema gera o primeiro ciclo de mensalidade e define o status inicial do aluno como ATIVO.
-
+* Início: O Gestor da Arena acessa o módulo de cadastro de usuários.
+* Entrada de Dados: O Gestor preenche o formulário informando Nome, CPF, E-mail, Telefone e seleciona o perfil do usuário.
+* Validação de Formato e Regras de Perfil:
+* Decisão de Perfil (Aluno vs. Professor):
+    * Caminho A (Professor): O sistema valida os dados e envia para persistência do perfil de Professor sem a criação de mensalidades recorrentes.
+    * Caminho B (Aluno): O sistema verifica a indicação obrigatória de um Professor responsável. Caso o campo esteja ausente, o formulário é rejeitado com mensagem de erro.
+* Instanciação e Estado:
+    * Para o Aluno, o sistema gera o primeiro ciclo financeiro [Objeto: Fatura (Status = PENDENTE)] e associa seu vínculo ao professor indicado.
+    * O sistema finaliza definindo o nó objeto [Objeto: Usuario (Status = ATIVO)] e conclui o cadastro no banco de dados.
 ---
 
 ## Atividade 2: Processo de Cobrança e Baixa de Mensalidade
 
-Esta atividade detalha o ciclo de vida do faturamento regular, a notificação prévia ao aluno, a escolha e processamento da forma de pagamento (PIX ou Cartão) e o recebimento de confirmações via Webhook ou baixa manual executada pelo gestor.
+Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventivos, a escolha do meio de pagamento e a baixa sincronizada via callback de Webhook ou liberação manual pelo gestor.
 
 ### Diagrama UML
 
 ```mermaid
 stateDiagram-v2
-    [*] --> MonitorarVencimento: Sistema monitora data limite do plano
-    MonitorarVencimento --> DispararAvisoPrevio: Faltando X dias para o vencimento
-    DispararAvisoPrevio --> SelecionarFormaPagamento: Aluno recebe notificação
-    
-    state SelecionarFormaPagamento <<choice>>
-    SelecionarFormaPagamento --> ProcessarPIX: [Opção == PIX]
-    SelecionarFormaPagamento --> ProcessarCartao: [Opção == Cartão de Crédito/Débito]
-    
-    ProcessarPIX --> AguardarConfirmacao: Gerar QR Code / Copia e Cola dinâmico
-    ProcessarCartao --> AguardarConfirmacao: Enviar transação para adquirente/gateway
-    
-    AguardarConfirmacao --> RegistrarBaixa: Receber confirmação (Webhook ou Baixa Manual)
-    RegistrarBaixa --> RenovacaoCiclo: Alterar status da fatura para PAGO
-    RenovacaoCiclo --> [*]: Manter aluno ATIVO e renovar ciclo de 30 dias
+    state "Processo Agendado / Cron" as Cron {
+        [*] --> VarreduraVencimentos: Roda diariamente
+        VarreduraVencimentos --> IdentificarVencimentos: Filtrar faturas com vencimento próximo
+        IdentificarVencimentos --> ForkNotificacao: Faltando X dias
+        
+        state ForkNotificacao <<fork>>
+        ForkNotificacao --> DispararEmail: [Via E-mail]
+        ForkNotificacao --> DispararPush: [Via App/WhatsApp]
+        
+        state JoinNotificacao <<join>>
+        DispararEmail --> JoinNotificacao
+        DispararPush --> JoinNotificacao
+    }
+
+    state "Aluno / Cliente" as Aluno {
+        JoinNotificacao --> ReceberAlerta: Notificado sobre faturamento
+        ReceberAlerta --> EscolherPagamento: Acessa fatura aberta
+        
+        state EscolherPagamento <<choice>>
+        EscolherPagamento --> SolicitacaoPIX: [Meio == PIX]
+        EscolherPagamento --> SolicitacaoCartao: [Meio == Cartão]
+    }
+
+    state "Gateway de Pagamento / Adquirente" as Gateway {
+        SolicitacaoPIX --> GerarPayloadPIX: Criar QR Code / Copia e Cola
+        SolicitacaoCartao --> ProcessarTransacao: Autorizar transação de crédito
+        
+        GerarPayloadPIX --> ConfirmarGateway: Pagamento realizado pelo Aluno
+        ProcessarTransacao --> ConfirmarGateway: Transação aprovada
+        ConfirmarGateway --> DispararWebhook: Enviar Callback de pagamento
+    }
+
+    state "API / Sistema Arena" as API {
+        DispararWebhook --> ProcessarBaixa: Recebe payload validado
+        ProcessarBaixa --> AtualizarFatura: Alterar estado [Fatura: PAGO]
+        AtualizarFatura --> RenovarCiclo: Prorrogar acesso por +30 dias
+        RenovarCiclo --> [*]: Manter Status ATIVO
+    }
 ```
 
 ## Detalhamento Textual
-* Monitoramento de Vencimento: O sistema monitora de forma continuada a data limite do plano do aluno.
-* Notificação Prévia: Faltando $X$ dias para o fim da mensalidade, o sistema dispara um aviso prévio notificando a proximidade do faturamento.
-* Seleção da Forma de Pagamento: O aluno escolhe a modalidade para efetuar o pagamento:
-    * PIX: O sistema gera o código Copia e Cola / QR Code com payload dinâmico.
-    * Cartão de Crédito/Débito: O sistema processa a transação financeira junto à adquirente/gateway.
-* Confirmação e Baixa:
-    * O sistema recebe a confirmação do pagamento (via retorno de Webhook do gateway ou por baixa manual registrada pelo gestor).
-    * O sistema registra a baixa do pagamento e altera a fatura para o status PAGO.
-* Manutenção de Acesso: O cadastro do aluno é mantido com status ATIVO e o ciclo de 30 dias da mensalidade é renovado.
+* Monitoramento Continuado: Um job agendado executa diariamente a busca por faturas cujo vencimento expira em $X$ dias.
+* Disparo Concorrente de Alertas: Ao encontrar registros, o sistema executa um nó de garfo (Fork), disparando em paralelo as notificações via E-mail e Push/WhatsApp, sincronizando os fluxos em um nó de junção (Join).
+* Processamento de Pagamento:
+    * O aluno seleciona a fatura e opta por PIX (com geração de QR Code dinâmico) ou Cartão de Crédito/Débito.
+    * A transação é processada na adquirente/gateway parceiro.
+* Baixa e Transição de Estado:
+    * O gateway dispara um Webhook para a API da Arena confirmando o recebimento.
+    * O sistema executa a transição do nó objeto de [Fatura: PENDENTE] para [Fatura: PAGO], renovando a validade da assinatura do aluno por mais 30 dias com status ATIVO.
 
 ---
 
 ## Atividade 3: Régua de Inadimplência e Bloqueio Automático
 
-Esta atividade mapeia a verificação diária de pendências financeiras, a régua gradual de cobrança preventiva conforme o tempo de atraso, o bloqueio automatizado do acesso e o fluxo de reativação instantânea mediante quitação dos débitos.
+Esta atividade descreve a verificação automatizada de pendências financeiras, a régua gradual de notificações preventivas por tempo de atraso, o bloqueio do aluno ao atingir o limite tolerado e o desbloqueio instantâneo após a quitação.
 
 ### Diagrama UML
 
@@ -143,16 +168,17 @@ stateDiagram-v2
 
 ## Detalhamento Textual
 
-* Checagem Diária de Inadimplência: O sistema executa uma varredura diária automatizada (processamento de madrugada) para verificar faturas em aberto após o vencimento.
-* Ciclo de Cobrança / Régua de Avisos:
-   * 7 dias de atraso (Semana 1): O sistema dispara o 1º Aviso de Inadimplência (via WhatsApp/E-mail).
-   * 14 dias de atraso (Semana 2): O sistema dispara o 2º Aviso de Inadimplência.
-   * 21 dias de atraso (Semana 3): O sistema dispara o 3º Aviso de Inadimplência.
-* Bloqueio Automático de Acesso (30 Dias / 1 Mês de Atraso):
-   * Caso o pagamento não seja identificado ao completar 30 dias de atraso, o sistema altera automaticamente o status do aluno para BLOQUEADO.
-   * Ação na Arena: O acesso às quadras e a validação de entrada na catraca física são negados para o aluno.
-* Desbloqueio (Reativação Instantânea):
-   * Caso o aluno efetue o pagamento da pendência em atraso, a atividade de Baixa de Mensalidade é acionada e o status retorna para ATIVO instantaneamente.
+* Varredura Diária de Madrugada: A API executa uma rotina em segundo plano para contabilizar os dias de atraso das faturas abertas.
+* Régua de Cobrança Preventiva (Nó de Decisão):
+   * 7 dias de atraso: Envio do 1º aviso formal de cobrança.
+   * 14 dias de atraso: Envio do 2º aviso de cobrança com alerta de suspensão iminente.
+   * 21 dias de atraso: Envio do 3º e último aviso preventivo.
+   * Os fluxos de notificação reconvergem em um nó de mescla (Merge) finalizando a execução do job.
+* Suspensão Automatizada:
+   * Ao atingir 30 dias de atraso ou acumular 2 faturas vencidas, o sistema realiza a alteração do nó objeto do aluno para [Usuario: BLOQUEADO].
+   * As requisições ao endpoint de controle de acesso (CheckAccess) passam a retornar resposta negativa, impedindo a liberação de catracas ou a reserva de quadras.
+* Reativação em Tempo Real:
+    *Assim que a quitação da dívida é processada pela Atividade 2, o sistema dispara a transição imediata do nó objeto do aluno de volta para [Usuario: ATIVO], liberando o acesso às instalações instantaneamente.
 
 ---
 
