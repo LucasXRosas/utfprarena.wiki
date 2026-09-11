@@ -119,7 +119,7 @@ stateDiagram-v2
         IdentificarQuitacao --> DesbloqueioInstantaneo: Executa Baixa de Mensalidade
         DesbloqueioInstantaneo --> [*]: Restabelecer [Usuario: ATIVO]
     }
-´´
+´´´
 
 ## Detalhamento Textual
 
