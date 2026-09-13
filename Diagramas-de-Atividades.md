@@ -3,7 +3,7 @@ Esta página apresenta os Diagramas de Atividades da API **Arena UTFPR**, elabor
 ---
 
 # Vídeo Descritivo
-(https://www.youtube.com/watch?v=sqMtpGBlMYI&themeRefresh=1)
+https://www.youtube.com/watch?v=sqMtpGBlMYI&themeRefresh=1
 ---
 
 ## Atividade 1: Gestão de Atores e Vinculação
