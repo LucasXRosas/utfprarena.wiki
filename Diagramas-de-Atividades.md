@@ -35,67 +35,62 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 
 ```mermaid
 flowchart TD
-    subgraph Cron["Processo Agendado / Cron"]
-        Start([ ]) ---> VarreduraVencimentos[Executar varredura diária]
-        IdentificarVencimentos[Filtrar faturas com vencimento próximo]
-        
-        ForkNotificacao{ }
-        DispararEmail[Disparar alerta via E-mail]
-        DispararPush[Disparar alerta via App/WhatsApp]
-        JoinNotificacao{ }
-        
-        Start --> VarreduraVencimentos
-        VarreduraVencimentos --> IdentificarVencimentos
-        
-        %% Barra de Fork (Paralelismo)
-        IdentificarVencimentos --> ForkNotificacao
-        ForkNotificacao --> DispararEmail
-        ForkNotificacao --> DispararPush
-        
-        %% Barra de Join (Sincronização)
-        DispararEmail --> JoinNotificacao
-        DispararPush --> JoinNotificacao
+    %% Partições / Raias
+    subgraph Gestor["Gestor da Arena"]
+        Start([ ]) ---> SolicitarCadastro[Acessar módulo de cadastro]
+        MergeFormulario{ }
+        PreencherFormulario[Preencher formulário: Nome, CPF, E-mail, Telefone]
+        EnviarCadastro[Submeter dados cadastrais]
+
+        SolicitarCadastro --> MergeFormulario
+        MergeFormulario --> PreencherFormulario
+        PreencherFormulario --> EnviarCadastro
     end
 
-    subgraph Aluno["Aluno / Cliente"]
-        ReceberAlerta[Receber alerta de fatura aberta]
-        EscolherPagamento{Meio de Pagamento?}
+    subgraph Sistema["API / Sistema Arena"]
+        ValidaFormulario{Perfil do Usuário?}
+        ChecarVinculoProf{Possui Professor Vinculado?}
+        ExigirVinculo[Exibir erro de vínculo obrigatório]
         
-        JoinNotificacao --> ReceberAlerta
-        ReceberAlerta --> EscolherPagamento
+        ProcessarProf[Persistir perfil Professor]
+        ProcessarAluno[Persistir perfil Aluno e associar Professor]
+        
+        GerarPrimeiraFatura[Criar cobrança do 1º ciclo]
+        FinalizarCadastro[Definir status inicial do Usuário]
+        
+        %% Fluxos de Decisão e Merge
+        EnviarCadastro --> ValidaFormulario
+        ValidaFormulario -- "Professor" --> ProcessarProf
+        ValidaFormulario -- "Aluno" --> ChecarVinculoProf
+        
+        ChecarVinculoProf -- "Não" --> ExigirVinculo
+        ExigirVinculo --> MergeFormulario
+        
+        ChecarVinculoProf -- "Sim" --> ProcessarAluno
+        ProcessarAluno --> ObjFaturaPendente[/ "Fatura [PENDENTE]" /]
+        ObjFaturaPendente --> GerarPrimeiraFatura
+        
+        MergeFinalizacao{ }
+        ProcessarProf --> MergeFinalizacao
+        GerarPrimeiraFatura --> MergeFinalizacao
+        MergeFinalizacao --> FinalizarCadastro
     end
 
-    subgraph Gateway["Gateway de Pagamento / Adquirente"]
-        GerarPayloadPIX[Criar QR Code / Copia e Cola]
-        ProcessarTransacao[Autorizar transação de crédito]
-        ConfirmarGateway[Processar liquidação financeira]
-        DispararWebhook[Disparar callback de pagamento]
-        
-        EscolherPagamento -- "PIX" --> GerarPayloadPIX
-        EscolherPagamento -- "Cartão" --> ProcessarTransacao
-        
-        GerarPayloadPIX --> ConfirmarGateway
-        ProcessarTransacao --> ConfirmarGateway
-        ConfirmarGateway --> DispararWebhook
-    end
-
-    subgraph API["API / Sistema Arena"]
-        ProcessarBaixa[Validar payload do Webhook]
-        AtualizarFatura[Alterar estado para Fatura: PAGO]
-        RenovarCiclo[Prorrogar acesso por +30 dias]
+    subgraph BD["Banco de Dados / Repositório"]
+        ObjUsuarioAtivo[/ "Usuario [ATIVO]" /]
+        SalvarRegistro[Salvar Registro no Repositório]
         EndNode([ ])
         
-        DispararWebhook --> ProcessarBaixa
-        ProcessarBaixa --> AtualizarFatura
-        AtualizarFatura --> RenovarCiclo
-        RenovarCiclo --> EndNode
+        FinalizarCadastro --> ObjUsuarioAtivo
+        ObjUsuarioAtivo --> SalvarRegistro
+        SalvarRegistro --> EndNode
     end
 
-    %% Estilização dos Nós e Barras da UML
+    %% Estilização semântica UML
     style Start fill:#000,stroke:#000,width:20px,height:20px
     style EndNode fill:#000,stroke:#fff,stroke-width:4px,width:20px,height:20px
-    style ForkNotificacao fill:#000,stroke:#000,width:80px,height:8px
-    style JoinNotificacao fill:#000,stroke:#000,width:80px,height:8px
+    style ObjFaturaPendente stroke-dasharray: 5 5,fill:#fff,stroke:#333
+    style ObjUsuarioAtivo stroke-dasharray: 5 5,fill:#fff,stroke:#333
 
 ```
 
