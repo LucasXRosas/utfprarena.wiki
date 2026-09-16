@@ -95,24 +95,19 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 ```mermaid
 flowchart TD
     subgraph Sistema["API / Sistema Arena"]
-        %% Trigger Temporal conforme padrão OMG
         Start([Disparo Temporal: Varredura Diária]) ---> IdentificarVencimentos[Filtrar faturas com vencimento próximo]
         
-        %% Barras de Sincronização UML Reais (Estilizadas sem texto interno)
+        %% Barras de Sincronização UML Reais
         ForkBar[" "]
         JoinBar[" "]
         
-        %% Notificações ocorrendo em paralelo de forma limpa
         DispararEmail[Disparar alerta via E-mail]
         DispararPush[Disparar alerta via App/WhatsApp]
         
-        %% Fluxo de Controle
+        %% O TRUQUE: O uso do '&' força a simetria perfeita na renderização
         IdentificarVencimentos --> ForkBar
-        ForkBar --> DispararEmail
-        ForkBar --> DispararPush
-        
-        DispararEmail --> JoinBar
-        DispararPush --> JoinBar
+        ForkBar --> DispararEmail & DispararPush
+        DispararEmail & DispararPush --> JoinBar
     end
 
     subgraph Aluno["Aluno / Cliente"]
@@ -123,7 +118,7 @@ flowchart TD
         ReceberAlerta --> EscolherPagamento
     end
 
-    %% Estilização para simular as barras pretas horizontais da UML
+    %% Estilização para fixar as barras horizontais perfeitas
     style ForkBar fill:#000,stroke:#000,height:6px,width:180px
     style JoinBar fill:#000,stroke:#000,height:6px,width:180px
     style Start fill:#000,stroke:#fff
