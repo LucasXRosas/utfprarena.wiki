@@ -62,7 +62,6 @@ flowchart TD
     %% Estilização dos Nós de Início e Fim da UML
     style Start fill:#000,stroke:#000,width:20px,height:20px
     style EndNode fill:#000,stroke:#fff,stroke-width:4px,width:20px,height:20px
-```
 
 ## Detalhamento Textual
 * Início: O Gestor da Arena acessa o módulo de cadastro de usuários.
