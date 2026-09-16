@@ -73,7 +73,7 @@ flowchart TD
     style ObjUsuarioAtivo stroke-width:2px
 ```
 ## Imagem Horizontal
-<img max-width: 100% height: auto alt="Atividade 1" src="https://github.com/user-attachments/assets/5ef74b77-c8ed-4035-a4ab-6cc3e4bfa765" />
+<img style="width: 100%; height: auto;" alt="Atividade 1" src="https://github.com/user-attachments/assets/5ef74b77-c8ed-4035-a4ab-6cc3e4bfa765" />
 
 ## Detalhamento Textual
 * Início: O Gestor da Arena acessa o módulo de cadastro de usuários.
