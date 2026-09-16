@@ -95,20 +95,19 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 ```mermaid
 flowchart TD
     subgraph Sistema["API / Sistema Arena"]
-        %% Trigger Temporal encapsulado conforme padrão OMG
+        %% Trigger Temporal conforme padrão OMG
         Start([Disparo Temporal: Varredura Diária]) ---> IdentificarVencimentos[Filtrar faturas com vencimento próximo]
         
-        %% Barras de Sincronização UML Estritas (Sem texto dentro)
+        %% Barras de Sincronização UML Reais (Estilizadas sem texto interno)
         ForkBar[" "]
         JoinBar[" "]
         
-        IdentificarVencimentos --> ForkBar
-    end
-
-    subgraph Notificacao["Módulo de Notificação"]
+        %% Notificações ocorrendo em paralelo de forma limpa
         DispararEmail[Disparar alerta via E-mail]
         DispararPush[Disparar alerta via App/WhatsApp]
         
+        %% Fluxo de Controle
+        IdentificarVencimentos --> ForkBar
         ForkBar --> DispararEmail
         ForkBar --> DispararPush
         
@@ -124,50 +123,10 @@ flowchart TD
         ReceberAlerta --> EscolherPagamento
     end
 
-    subgraph Gateway["Gateway de Pagamento / Adquirente"]
-        GerarPayloadPIX[Criar QR Code PIX]
-        ProcessarTransacao[Autorizar transação de crédito]
-        ConfirmarGateway[Processar liquidação financeira]
-        DispararWebhook[Disparar callback de pagamento]
-        
-        MergePagamento{ }
-        
-        EscolherPagamento -- "[PIX]" --> GerarPayloadPIX
-        EscolherPagamento -- "[Cartão]" --> ProcessarTransacao
-        
-        GerarPayloadPIX --> MergePagamento
-        ProcessarTransacao --> MergePagamento
-        MergePagamento --> ConfirmarGateway
-        ConfirmarGateway --> DispararWebhook
-    end
-
-    subgraph API["API / Processamento de Saldo"]
-        ProcessarBaixa[Validar payload do Webhook]
-        AtualizarFatura[Alterar estado da fatura]
-        RenovarCiclo[Prorrogar acesso por +30 dias]
-        EndNode([ ])
-        
-        %% Nós de dados isolados lateralmente para não quebrar a lógica de controle
-        ObjFaturaPago["Fatura [PAGO]"]
-        ObjUsuarioAtivo["Usuario [ATIVO]"]
-        
-        DispararWebhook --> ProcessarBaixa
-        ProcessarBaixa --> AtualizarFatura
-        AtualizarFatura -.-> ObjFaturaPago
-        
-        AtualizarFatura --> RenovarCiclo
-        RenovarCiclo -.-> ObjUsuarioAtivo
-        RenovarCiclo --> EndNode
-    end
-
     %% Estilização para simular as barras pretas horizontais da UML
     style ForkBar fill:#000,stroke:#000,height:6px,width:180px
     style JoinBar fill:#000,stroke:#000,height:6px,width:180px
     style Start fill:#000,stroke:#fff
-    style EndNode fill:#000,stroke:#fff,stroke-width:4px
-    style ObjFaturaPago fill:#fff,stroke:#000,stroke-dasharray: 5 5
-    style ObjUsuarioAtivo fill:#fff,stroke:#000,stroke-dasharray: 5 5
-
 
 ```
 
