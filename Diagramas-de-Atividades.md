@@ -93,35 +93,47 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 ### Diagrama UML
 
 ```mermaid
-flowchart TD
-    subgraph Sistema["API / Sistema Arena"]
-        Start([Disparo Temporal: Varredura Diária]) ---> IdentificarVencimentos[Filtrar faturas com vencimento próximo]
+stateDiagram-v2
+    %% Definição das Raias/Partições Oficiais em UML de Estado
+    state "API / Sistema Arena" as Sistema {
+        [*] --> Varredura : Disparo Temporal (Varredura Diária)
+        Varredura --> Filtrar : Filtrar faturas com vencimento próximo
         
-        %% Barras de Sincronização UML Reais
-        ForkBar[" "]
-        JoinBar[" "]
+        %% Fork Nativo da UML (Gera a barra preta horizontal perfeita automaticamente)
+        state fork_state <<fork>>
+        Filtrar --> fork_state
         
-        DispararEmail[Disparar alerta via E-mail]
-        DispararPush[Disparar alerta via App/WhatsApp]
+        fork_state --> Email : Disparar alerta via E-mail
+        fork_state --> Push : Disparar alerta via App/WhatsApp
         
-        %% O TRUQUE: O uso do '&' força a simetria perfeita na renderização
-        IdentificarVencimentos --> ForkBar
-        ForkBar --> DispararEmail & DispararPush
-        DispararEmail & DispararPush --> JoinBar
-    end
+        %% Join Nativo da UML (Gera a barra preta de fechamento perfeitamente alinhada)
+        state join_state <<join>>
+        Email --> join_state
+        Push --> join_state
+    }
 
-    subgraph Aluno["Aluno / Cliente"]
-        ReceberAlerta[Receber alerta de fatura aberta]
-        EscolherPagamento{ }
+    state "Aluno / Cliente" as Aluno {
+        join_state --> Receber : Receber alerta de fatura aberta
         
-        JoinBar --> ReceberAlerta
-        ReceberAlerta --> EscolherPagamento
-    end
+        state escolher_p <<choice>>
+        Receber --> escolher_p
+    }
 
-    %% Estilização para fixar as barras horizontais perfeitas
-    style ForkBar fill:#000,stroke:#000,height:6px,width:180px
-    style JoinBar fill:#000,stroke:#000,height:6px,width:180px
-    style Start fill:#000,stroke:#fff
+    state "Gateway de Pagamento" as Gateway {
+        escolher_p --> Pix : [PIX]
+        escolher_p --> Cartao : [Cartão]
+        
+        Pix --> Confirmar
+        Cartao --> Confirmar
+        Confirmar --> Webhook : Disparar callback de pagamento
+    }
+
+    state "API / Processamento de Saldo" as API_Saldo {
+        Webhook --> Baixa : Validar payload do Webhook
+        Baixa --> Atualizar : Alterar estado da fatura
+        Atualizar --> Renovar : Prorrogar acesso por +30 dias
+        Renovar --> [*]
+    }
 
 ```
 
