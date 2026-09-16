@@ -12,7 +12,60 @@ Esta atividade descreve a criação de perfis de acesso pelo Gestor da Arena, ma
 
 ### Diagrama UML
 ```mermaid
-<img width="657" height="927" alt="image" src="https://github.com/user-attachments/assets/1b840ace-9ca3-40ca-87c3-cf25f15356de" />
+flowchart TD
+    subgraph Gestor["Gestor da Arena"]
+        Start([ ]) ---> SolicitarCadastro[Acessar módulo de cadastro]
+        MergeFormulario{ }
+        PreencherFormulario[Preencher formulário: Nome, CPF, E-mail, Telefone]
+        EnviarCadastro[Submeter dados cadastrais]
+
+        SolicitarCadastro --> MergeFormulario
+        MergeFormulario --> PreencherFormulario
+        PreencherFormulario --> EnviarCadastro
+    end
+
+    subgraph Sistema["API / Sistema Arena"]
+        ValidaFormulario{Perfil do Usuário?}
+        ChecarVinculoProf{Possui Professor Vinculado?}
+        ExigirVinculo[Exibir erro de vínculo obrigatório]
+        
+        ProcessarProf[Persistir perfil Professor]
+        ProcessarAluno[Persistir perfil Aluno e associar Professor]
+        
+        GerarPrimeiraFatura[Criar cobrança do 1º ciclo]
+        FinalizarCadastro[Definir status inicial do Usuário]
+        
+        EnviarCadastro --> ValidaFormulario
+        ValidaFormulario -- "Professor" --> ProcessarProf
+        ValidaFormulario -- "Aluno" --> ChecarVinculoProf
+        
+        ChecarVinculoProf -- "Não" --> ExigirVinculo
+        ExigirVinculo --> MergeFormulario
+        
+        ChecarVinculoProf -- "Sim" --> ProcessarAluno
+        ProcessarAluno --> ObjFaturaPendente[Fatura: PENDENTE]
+        ObjFaturaPendente --> GerarPrimeiraFatura
+        
+        MergeFinalizacao{ }
+        ProcessarProf --> MergeFinalizacao
+        GerarPrimeiraFatura --> MergeFinalizacao
+        MergeFinalizacao --> FinalizarCadastro
+    end
+
+    subgraph BD["Banco de Dados / Repositório"]
+        ObjUsuarioAtivo[Usuario: ATIVO]
+        SalvarRegistro[Salvar Registro no Repositório]
+        EndNode([ ])
+        
+        FinalizarCadastro --> ObjUsuarioAtivo
+        ObjUsuarioAtivo --> SalvarRegistro
+        SalvarRegistro --> EndNode
+    end
+
+    style Start fill:#000,stroke:#000
+    style EndNode fill:#000,stroke:#fff,stroke-width:4px
+    style ObjFaturaPendente stroke-dasharray: 5 5,fill:#fff,stroke:#333
+    style ObjUsuarioAtivo stroke-dasharray: 5 5,fill:#fff,stroke:#333
 ```
 
 ## Detalhamento Textual
