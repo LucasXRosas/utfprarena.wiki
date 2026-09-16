@@ -94,19 +94,20 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 
 ```mermaid
 flowchart TD
-    subgraph Cron["Processo Agendado / Cron"]
-        Start([ ]) ---> VarreduraVencimentos[Executar varredura diária]
-        IdentificarVencimentos[Filtrar faturas com vencimento próximo]
+    subgraph Sistema["API / Sistema Arena"]
+        %% Trigger Temporal encapsulado conforme padrão OMG
+        Start([Disparo Temporal: Varredura Diária]) ---> IdentificarVencimentos[Filtrar faturas com vencimento próximo]
         
-        %% Barra de Fork (Paralelismo UML)
-        ForkBar["━━━━ FORK ━━━━"]
+        %% Barras de Sincronização UML Estritas (Sem texto dentro)
+        ForkBar[" "]
+        JoinBar[" "]
+        
+        IdentificarVencimentos --> ForkBar
+    end
+
+    subgraph Notificacao["Módulo de Notificação"]
         DispararEmail[Disparar alerta via E-mail]
         DispararPush[Disparar alerta via App/WhatsApp]
-        JoinBar["━━━━ JOIN ━━━━"]
-        
-        Start --> VarreduraVencimentos
-        VarreduraVencimentos --> IdentificarVencimentos
-        IdentificarVencimentos --> ForkBar
         
         ForkBar --> DispararEmail
         ForkBar --> DispararPush
@@ -117,8 +118,7 @@ flowchart TD
 
     subgraph Aluno["Aluno / Cliente"]
         ReceberAlerta[Receber alerta de fatura aberta]
-        EscolherPagamento{Meio de Pagamento?}
-        MergePagamento{ }
+        EscolherPagamento{ }
         
         JoinBar --> ReceberAlerta
         ReceberAlerta --> EscolherPagamento
@@ -130,8 +130,10 @@ flowchart TD
         ConfirmarGateway[Processar liquidação financeira]
         DispararWebhook[Disparar callback de pagamento]
         
-        EscolherPagamento -- "PIX" --> GerarPayloadPIX
-        EscolherPagamento -- "Cartão" --> ProcessarTransacao
+        MergePagamento{ }
+        
+        EscolherPagamento -- "[PIX]" --> GerarPayloadPIX
+        EscolherPagamento -- "[Cartão]" --> ProcessarTransacao
         
         GerarPayloadPIX --> MergePagamento
         ProcessarTransacao --> MergePagamento
@@ -139,31 +141,33 @@ flowchart TD
         ConfirmarGateway --> DispararWebhook
     end
 
-    subgraph API["API / Sistema Arena"]
+    subgraph API["API / Processamento de Saldo"]
         ProcessarBaixa[Validar payload do Webhook]
         AtualizarFatura[Alterar estado da fatura]
         RenovarCiclo[Prorrogar acesso por +30 dias]
-        
-        %% Nós de Objeto e Estados (Wazlawick)
-        ObjFaturaPago[Fatura : PAGO]
-        ObjUsuarioAtivo[Usuario : ATIVO]
         EndNode([ ])
         
+        %% Nós de dados isolados lateralmente para não quebrar a lógica de controle
+        ObjFaturaPago["Fatura [PAGO]"]
+        ObjUsuarioAtivo["Usuario [ATIVO]"]
+        
         DispararWebhook --> ProcessarBaixa
-        ProcessarBaixa --> ObjFaturaPago
-        ObjFaturaPago --> AtualizarFatura
+        ProcessarBaixa --> AtualizarFatura
+        AtualizarFatura -.-> ObjFaturaPago
+        
         AtualizarFatura --> RenovarCiclo
-        RenovarCiclo --> ObjUsuarioAtivo
-        ObjUsuarioAtivo --> EndNode
+        RenovarCiclo -.-> ObjUsuarioAtivo
+        RenovarCiclo --> EndNode
     end
 
-    %% Estilização UML
+    %% Estilização para simular as barras pretas horizontais da UML
+    style ForkBar fill:#000,stroke:#000,height:6px,width:180px
+    style JoinBar fill:#000,stroke:#000,height:6px,width:180px
     style Start fill:#000,stroke:#fff
     style EndNode fill:#000,stroke:#fff,stroke-width:4px
-    style ForkBar fill:#000,color:#fff,stroke:#fff,font-weight:bold
-    style JoinBar fill:#000,color:#fff,stroke:#fff,font-weight:bold
-    style ObjFaturaPago stroke-width:2px
-    style ObjUsuarioAtivo stroke-width:2px
+    style ObjFaturaPago fill:#fff,stroke:#000,stroke-dasharray: 5 5
+    style ObjUsuarioAtivo fill:#fff,stroke:#000,stroke-dasharray: 5 5
+
 
 ```
 
