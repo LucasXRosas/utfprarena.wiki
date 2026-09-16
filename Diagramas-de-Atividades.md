@@ -13,14 +13,13 @@ Esta atividade descreve a criação de perfis de acesso pelo Gestor da Arena, ma
 ### Diagrama UML
 ```mermaid
 flowchart TD
+    %% Subgraphs como Raias UML (Partições)
     subgraph Gestor["Gestor da Arena"]
-        Start([ ])
-        SolicitarCadastro[Acessar módulo de cadastro]
+        Start([ ]) ---> SolicitarCadastro[Acessar módulo de cadastro]
         MergeFormulario{ }
         PreencherFormulario[Preencher formulário: Nome, CPF, E-mail, Telefone]
         EnviarCadastro[Submeter dados cadastrais]
 
-        Start --> SolicitarCadastro
         SolicitarCadastro --> MergeFormulario
         MergeFormulario --> PreencherFormulario
         PreencherFormulario --> EnviarCadastro
@@ -36,28 +35,24 @@ flowchart TD
         
         GerarPrimeiraFatura[Criar cobrança do 1º ciclo]
         FinalizarCadastro[Definir status inicial do Usuário]
-        MergeFinalizacao{ }
         
-        %% Conexão da entrada
+        %% Fluxo de Controle e Decisões
         EnviarCadastro --> ValidaFormulario
-        
-        %% Ramificação Esquerda: Professor (Direto e alinhado)
         ValidaFormulario -- "Professor" --> ProcessarProf
-        ProcessarProf --> MergeFinalizacao
-        
-        %% Ramificação Direita: Aluno
         ValidaFormulario -- "Aluno" --> ChecarVinculoProf
         
-        %% Sub-decisão do Aluno
-        ChecarVinculoProf -- "Sim" --> ProcessarAluno
-        ProcessarAluno --> ObjFaturaPendente[Fatura : PENDENTE]
-        ObjFaturaPendente --> GerarPrimeiraFatura
-        GerarPrimeiraFatura --> MergeFinalizacao
-        
-        %% Retorno de Erro (Subindo pela borda)
         ChecarVinculoProf -- "Não" --> ExigirVinculo
         ExigirVinculo --> MergeFormulario
-
+        
+        ChecarVinculoProf -- "Sim" --> ProcessarAluno
+        
+        %% Nó de Objeto UML (Wazlawick - Retângulo de Linha Contínua)
+        ProcessarAluno --> ObjFaturaPendente[Fatura : PENDENTE]
+        ObjFaturaPendente --> GerarPrimeiraFatura
+        
+        MergeFinalizacao{ }
+        ProcessarProf --> MergeFinalizacao
+        GerarPrimeiraFatura --> MergeFinalizacao
         MergeFinalizacao --> FinalizarCadastro
     end
 
@@ -71,7 +66,7 @@ flowchart TD
         SalvarRegistro --> EndNode
     end
 
-    %% Estilização UML
+    %% Estilização UML (Fundo transparente para leitura perfeita no Dark Mode)
     style Start fill:#000,stroke:#fff
     style EndNode fill:#000,stroke:#fff,stroke-width:4px
     style ObjFaturaPendente stroke-width:2px
