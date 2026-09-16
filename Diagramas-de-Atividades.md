@@ -191,7 +191,7 @@ flowchart TD
     subgraph Cron["Processo Agendado / Cron"]
         Start([ ])
         ChecagemInadimplencia[Executar varredura na madrugada]
-        AvaliarDiasAtraso{Dias de Atraso / Débitos?}
+        AvaliarDiasAtraso{Dias de Atraso / Faturas?}
         
         Start --> ChecagemInadimplencia
         ChecagemInadimplencia --> AvaliarDiasAtraso
