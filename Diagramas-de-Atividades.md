@@ -72,6 +72,8 @@ flowchart TD
     style ObjFaturaPendente stroke-width:2px
     style ObjUsuarioAtivo stroke-width:2px
 ```
+## Imagem Horizontal
+<img width="8192" height="1683" alt="Atividade 1" src="https://github.com/user-attachments/assets/5ef74b77-c8ed-4035-a4ab-6cc3e4bfa765" />
 
 ## Detalhamento Textual
 * Início: O Gestor da Arena acessa o módulo de cadastro de usuários.
@@ -168,6 +170,9 @@ flowchart TD
 
 ```
 
+## Imagem Horizontal
+<img width="8192" height="778" alt="Atividade 2" src="https://github.com/user-attachments/assets/66ebce41-c497-49f4-84ac-3641c79fcbe3" />
+
 ## Detalhamento Textual
 * Monitoramento Continuado: Um job agendado executa diariamente a busca por faturas cujo vencimento expira em $X$ dias.
 * Disparo Concorrente de Alertas: Ao encontrar registros, o sistema executa um nó de garfo (Fork), disparando em paralelo as notificações via E-mail e Push/WhatsApp, sincronizando os fluxos em um nó de junção (Join).
@@ -248,6 +253,9 @@ flowchart TD
     style EventoPagamentoConfirmed stroke-width:2px
 
 ```
+
+## Imagem Horizontal
+<img width="8192" height="1695" alt="Atividade 3" src="https://github.com/user-attachments/assets/f0f52e4d-634e-48e6-818d-1a3f19a00db1" />
 
 ## Detalhamento Textual
 
