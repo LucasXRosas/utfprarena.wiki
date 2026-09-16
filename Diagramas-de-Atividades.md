@@ -187,15 +187,10 @@ Esta atividade descreve a verificação automatizada de pendências financeiras,
 
 ```mermaid
 flowchart TD
-    subgraph Cron["Processo Agendado / Cron"]
-        Start([ ]) ---> ChecagemInadimplencia[Executar varredura na madrugada]
-        AvaliarDiasAtraso{Dias de Atraso / Débitos?}
+    subgraph Sistema["API / Módulo de Automação"]
+        Start([Disparo Temporal: Madrugada]) ---> ChecagemInadimplencia[Executar varredura de débitos]
+        AvaliarDiasAtraso{ }
         
-        Start --> ChecagemInadimplencia
-        ChecagemInadimplencia --> AvaliarDiasAtraso
-    end
-
-    subgraph Sistema["API / Sistema Arena"]
         Regua7Dias[Disparar 1º Lembrete]
         Regua14Dias[Disparar 2º Lembrete]
         Regua21Dias[Disparar 3º Lembrete]
@@ -206,44 +201,51 @@ flowchart TD
         NotificarBloqueio[Enviar aviso de suspensão ao aluno]
         BloquearCatraca[Negar requisições no endpoint CheckAccess]
         
-        AvaliarDiasAtraso -- "7 dias" --> Regua7Dias
-        AvaliarDiasAtraso -- "14 dias" --> Regua14Dias
-        AvaliarDiasAtraso -- "21 dias" --> Regua21Dias
-        AvaliarDiasAtraso -- "Sem ação hoje" --> MergeRegua
+        %% Conexões de Controle
+        ChecagemInadimplencia --> AvaliarDiasAtraso
+        
+        AvaliarDiasAtraso -- "[Atraso = 7 dias]" --> Regua7Dias
+        AvaliarDiasAtraso -- "[Atraso = 14 dias]" --> Regua14Dias
+        AvaliarDiasAtraso -- "[Atraso = 21 dias]" --> Regua21Dias
+        AvaliarDiasAtraso -- "[Sem ação hoje]" --> MergeRegua
         
         Regua7Dias --> MergeRegua
         Regua14Dias --> MergeRegua
         Regua21Dias --> MergeRegua
         MergeRegua --> EndDiario
         
-        AvaliarDiasAtraso -- ">= 30 dias ou >= 2 faturas" --> ObjUsuarioBloqueado[Usuario : BLOQUEADO]
-        ObjUsuarioBloqueado --> AplicarBloqueio
+        AvaliarDiasAtraso -- "[Atraso >= 30 dias ou >= 2 faturas]" --> AplicarBloqueio
         AplicarBloqueio --> NotificarBloqueio
         NotificarBloqueio --> BloquearCatraca
+        
+        %% Objeto Modificado
+        ObjUsuarioBloqueado["Usuario [BLOQUEADO]"]
+        AplicarBloqueio -.-> ObjUsuarioBloqueado
     end
 
-    subgraph Reativacao["Fluxo Assíncrono de Quitação"]
-        %% Nó de Aceitação de Evento (Accept Event Action)
+    subgraph Gateway["Gateway / Processamento Assíncrono"]
+        %% Nó de Aceitação de Evento (UML Accept Event)
         EventoPagamentoConfirmed>Evento: Pagamento Confirmado]
         DesbloqueioInstantaneo[Executar baixa automática da dívida]
         RestabelecerStatus[Restaurar permissão de acesso]
-        ObjUsuarioReativo[Usuario : ATIVO]
         EndReativacao([ ])
         
-        BloquearCatraca -. "Aguardando evento" .-> EventoPagamentoConfirmed
+        ObjUsuarioReativo["Usuario [ATIVO]"]
+        
+        BloquearCatraca -. "[Aguardando Quitação]" .-> EventoPagamentoConfirmed
         EventoPagamentoConfirmed --> DesbloqueioInstantaneo
         DesbloqueioInstantaneo --> RestabelecerStatus
-        RestabelecerStatus --> ObjUsuarioReativo
-        ObjUsuarioReativo --> EndReativacao
+        RestabelecerStatus --> EndReativacao
+        
+        RestabelecerStatus -.-> ObjUsuarioReativo
     end
 
     %% Estilização UML
     style Start fill:#000,stroke:#fff
     style EndDiario fill:#000,stroke:#fff,stroke-width:4px
     style EndReativacao fill:#000,stroke:#fff,stroke-width:4px
-    style ObjUsuarioBloqueado stroke-width:2px
-    style ObjUsuarioReativo stroke-width:2px
-    style EventoPagamentoConfirmed stroke-width:2px
+    style ObjUsuarioBloqueado fill:#fff,stroke:#000,stroke-dasharray: 5 5
+    style ObjUsuarioReativo fill:#fff,stroke:#000,stroke-dasharray: 5 5
 
 ```
 
