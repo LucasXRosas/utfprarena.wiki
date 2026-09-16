@@ -13,7 +13,6 @@ Esta atividade descreve a criação de perfis de acesso pelo Gestor da Arena, ma
 ### Diagrama UML
 ```mermaid
 flowchart TD
-    %% Subgraphs como Raias UML (Partições)
     subgraph Gestor["Gestor da Arena"]
         Start([ ])
         SolicitarCadastro[Acessar módulo de cadastro]
@@ -39,23 +38,26 @@ flowchart TD
         FinalizarCadastro[Definir status inicial do Usuário]
         MergeFinalizacao{ }
         
-        %% Fluxo de Controle Otimizado
+        %% Conexão da entrada
         EnviarCadastro --> ValidaFormulario
         
-        %% Caminho Aluno
-        ValidaFormulario -- "Aluno" --> ChecarVinculoProf
-        ChecarVinculoProf -- "Não" --> ExigirVinculo
-        ExigirVinculo --> MergeFormulario
+        %% Ramificação Esquerda: Professor (Direto e alinhado)
+        ValidaFormulario -- "Professor" --> ProcessarProf
+        ProcessarProf --> MergeFinalizacao
         
+        %% Ramificação Direita: Aluno
+        ValidaFormulario -- "Aluno" --> ChecarVinculoProf
+        
+        %% Sub-decisão do Aluno
         ChecarVinculoProf -- "Sim" --> ProcessarAluno
         ProcessarAluno --> ObjFaturaPendente[Fatura : PENDENTE]
         ObjFaturaPendente --> GerarPrimeiraFatura
         GerarPrimeiraFatura --> MergeFinalizacao
-
-        %% Caminho Professor (Lado a Lado)
-        ValidaFormulario -- "Professor" --> ProcessarProf
-        ProcessarProf --> MergeFinalizacao
         
+        %% Retorno de Erro (Subindo pela borda)
+        ChecarVinculoProf -- "Não" --> ExigirVinculo
+        ExigirVinculo --> MergeFormulario
+
         MergeFinalizacao --> FinalizarCadastro
     end
 
@@ -74,7 +76,6 @@ flowchart TD
     style EndNode fill:#000,stroke:#fff,stroke-width:4px
     style ObjFaturaPendente stroke-width:2px
     style ObjUsuarioAtivo stroke-width:2px
-
 ```
 
 ## Detalhamento Textual
