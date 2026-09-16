@@ -13,64 +13,61 @@ Esta atividade descreve a criação de perfis de acesso pelo Gestor da Arena, ma
 ### Diagrama UML
 ```mermaid
 flowchart TD
-    %% Subgraphs como Raias UML (Partições)
+    %% Gestor realiza ações de negócio
     subgraph Gestor["Gestor da Arena"]
         Start([ ]) ---> SolicitarCadastro[Acessar módulo de cadastro]
-        MergeFormulario{ }
         PreencherFormulario[Preencher formulário: Nome, CPF, E-mail, Telefone]
         EnviarCadastro[Submeter dados cadastrais]
 
-        SolicitarCadastro --> MergeFormulario
-        MergeFormulario --> PreencherFormulario
+        SolicitarCadastro --> PreencherFormulario
         PreencherFormulario --> EnviarCadastro
     end
 
+    %% O sistema encapsula a lógica e a persistência (Wazlawick)
     subgraph Sistema["API / Sistema Arena"]
-        ValidaFormulario{Perfil do Usuário?}
-        ChecarVinculoProf{Possui Professor Vinculado?}
+        ValidaFormulario{ }
+        ChecarVinculoProf{ }
         ExigirVinculo[Exibir erro de vínculo obrigatório]
         
         ProcessarProf[Persistir perfil Professor]
         ProcessarAluno[Persistir perfil Aluno e associar Professor]
-        
         GerarPrimeiraFatura[Criar cobrança do 1º ciclo]
-        FinalizarCadastro[Definir status inicial do Usuário]
+        FinalizarCadastro[Salvar Registro como ATIVO no Repositório]
+        EndNode([ ])
         
-        %% Fluxo de Controle e Decisões
+        %% Objetos de dados vinculados por fluxo de informação (Wazlawick)
+        ObjFatura["Fatura [PENDENTE]"]
+        ObjUsuario["Usuario [ATIVO]"]
+        
+        %% Fluxo de Controle
         EnviarCadastro --> ValidaFormulario
-        ValidaFormulario -- "Professor" --> ProcessarProf
-        ValidaFormulario -- "Aluno" --> ChecarVinculoProf
+        ValidaFormulario -- "[Professor]" --> ProcessarProf
+        ValidaFormulario -- "[Aluno]" --> ChecarVinculoProf
         
-        ChecarVinculoProf -- "Não" --> ExigirVinculo
-        ExigirVinculo --> MergeFormulario
+        ChecarVinculoProf -- "[Não possui]" --> ExigirVinculo
+        ExigirVinculo --> PreencherFormulario
         
-        ChecarVinculoProf -- "Sim" --> ProcessarAluno
+        ChecarVinculoProf -- "[Possui]" --> ProcessarAluno
         
-        %% Nó de Objeto UML (Wazlawick - Retângulo de Linha Contínua)
-        ProcessarAluno --> ObjFaturaPendente[Fatura : PENDENTE]
-        ObjFaturaPendente --> GerarPrimeiraFatura
+        %% Ligação correta de Ação criando Objeto
+        ProcessarAluno --> GerarPrimeiraFatura
+        GerarPrimeiraFatura -.-> ObjFatura
         
         MergeFinalizacao{ }
         ProcessarProf --> MergeFinalizacao
         GerarPrimeiraFatura --> MergeFinalizacao
-        MergeFinalizacao --> FinalizarCadastro
-    end
-
-    subgraph BD["Banco de Dados / Repositório"]
-        ObjUsuarioAtivo[Usuario : ATIVO]
-        SalvarRegistro[Salvar Registro no Repositório]
-        EndNode([ ])
         
-        FinalizarCadastro --> ObjUsuarioAtivo
-        ObjUsuarioAtivo --> SalvarRegistro
-        SalvarRegistro --> EndNode
+        MergeFinalizacao --> FinalizarCadastro
+        FinalizarCadastro -.-> ObjUsuario
+        FinalizarCadastro --> EndNode
     end
 
-    %% Estilização UML (Fundo transparente para leitura perfeita no Dark Mode)
+    %% Ajustes Visuais Estritos
     style Start fill:#000,stroke:#fff
     style EndNode fill:#000,stroke:#fff,stroke-width:4px
-    style ObjFaturaPendente stroke-width:2px
-    style ObjUsuarioAtivo stroke-width:2px
+    style ObjFatura fill:#fff,stroke:#000,stroke-dasharray: 5 5
+    style ObjUsuario fill:#fff,stroke:#000,stroke-dasharray: 5 5
+
 ```
 
 ## Detalhamento Textual
@@ -93,19 +90,21 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 
 ```mermaid
 flowchart TD
-    subgraph Cron["Processo Agendado / Cron"]
+    subgraph Sistema["API / Sistema Arena (Cron)"]
         Start([ ]) ---> VarreduraVencimentos[Executar varredura diária]
         IdentificarVencimentos[Filtrar faturas com vencimento próximo]
         
-        %% Barra de Fork (Paralelismo UML)
-        ForkBar["━━━━ FORK ━━━━"]
-        DispararEmail[Disparar alerta via E-mail]
-        DispararPush[Disparar alerta via App/WhatsApp]
-        JoinBar["━━━━ JOIN ━━━━"]
+        %% Barras de Sincronização UML (Forks/Joins)
+        ForkBar[" "]
+        JoinBar[" "]
         
-        Start --> VarreduraVencimentos
         VarreduraVencimentos --> IdentificarVencimentos
         IdentificarVencimentos --> ForkBar
+    end
+
+    subgraph Notificacao["Módulo de Notificação"]
+        DispararEmail[Disparar alerta via E-mail]
+        DispararPush[Disparar alerta via App/WhatsApp]
         
         ForkBar --> DispararEmail
         ForkBar --> DispararPush
@@ -114,55 +113,19 @@ flowchart TD
         DispararPush --> JoinBar
     end
 
-    subgraph Aluno["Aluno / Cliente"]
+    subgraph Aluno["Aluno"]
         ReceberAlerta[Receber alerta de fatura aberta]
-        EscolherPagamento{Meio de Pagamento?}
-        MergePagamento{ }
+        EscolherPagamento{ }
         
         JoinBar --> ReceberAlerta
         ReceberAlerta --> EscolherPagamento
     end
 
-    subgraph Gateway["Gateway de Pagamento / Adquirente"]
-        GerarPayloadPIX[Criar QR Code PIX]
-        ProcessarTransacao[Autorizar transação de crédito]
-        ConfirmarGateway[Processar liquidação financeira]
-        DispararWebhook[Disparar callback de pagamento]
-        
-        EscolherPagamento -- "PIX" --> GerarPayloadPIX
-        EscolherPagamento -- "Cartão" --> ProcessarTransacao
-        
-        GerarPayloadPIX --> MergePagamento
-        ProcessarTransacao --> MergePagamento
-        MergePagamento --> ConfirmarGateway
-        ConfirmarGateway --> DispararWebhook
-    end
-
-    subgraph API["API / Sistema Arena"]
-        ProcessarBaixa[Validar payload do Webhook]
-        AtualizarFatura[Alterar estado da fatura]
-        RenovarCiclo[Prorrogar acesso por +30 dias]
-        
-        %% Nós de Objeto e Estados (Wazlawick)
-        ObjFaturaPago[Fatura : PAGO]
-        ObjUsuarioAtivo[Usuario : ATIVO]
-        EndNode([ ])
-        
-        DispararWebhook --> ProcessarBaixa
-        ProcessarBaixa --> ObjFaturaPago
-        ObjFaturaPago --> AtualizarFatura
-        AtualizarFatura --> RenovarCiclo
-        RenovarCiclo --> ObjUsuarioAtivo
-        ObjUsuarioAtivo --> EndNode
-    end
-
-    %% Estilização UML
+    %% Estilização para simular as barras pretas de Fork/Join da UML
+    style ForkBar fill:#000,stroke:#000,height:5px,width:150px
+    style JoinBar fill:#000,stroke:#000,height:5px,width:150px
     style Start fill:#000,stroke:#fff
-    style EndNode fill:#000,stroke:#fff,stroke-width:4px
-    style ForkBar fill:#000,color:#fff,stroke:#fff,font-weight:bold
-    style JoinBar fill:#000,color:#fff,stroke:#fff,font-weight:bold
-    style ObjFaturaPago stroke-width:2px
-    style ObjUsuarioAtivo stroke-width:2px
+
 ```
 
 ## Detalhamento Textual
@@ -185,15 +148,11 @@ Esta atividade descreve a verificação automatizada de pendências financeiras,
 
 ```mermaid
 flowchart TD
-    subgraph Cron["Processo Agendado / Cron"]
-        Start([ ]) ---> ChecagemInadimplencia[Executar varredura na madrugada]
-        AvaliarDiasAtraso{Dias de Atraso / Débitos?}
+    %% Módulo responsável pela automação de varreduras
+    subgraph Sistema["API / Módulo de Automação"]
+        Start([Disparo Temporal: Madrugada]) ---> ChecagemInadimplencia[Executar varredura de débitos]
+        AvaliarDiasAtraso{ }
         
-        Start --> ChecagemInadimplencia
-        ChecagemInadimplencia --> AvaliarDiasAtraso
-    end
-
-    subgraph Sistema["API / Sistema Arena"]
         Regua7Dias[Disparar 1º Lembrete]
         Regua14Dias[Disparar 2º Lembrete]
         Regua21Dias[Disparar 3º Lembrete]
@@ -204,44 +163,56 @@ flowchart TD
         NotificarBloqueio[Enviar aviso de suspensão ao aluno]
         BloquearCatraca[Negar requisições no endpoint CheckAccess]
         
-        AvaliarDiasAtraso -- "7 dias" --> Regua7Dias
-        AvaliarDiasAtraso -- "14 dias" --> Regua14Dias
-        AvaliarDiasAtraso -- "21 dias" --> Regua21Dias
-        AvaliarDiasAtraso -- "Sem ação hoje" --> MergeRegua
+        %% Fluxo de Controle e Decisões Estritas (Wazlawick)
+        ChecagemInadimplencia --> AvaliarDiasAtraso
+        
+        AvaliarDiasAtraso -- "[Atraso = 7 dias]" --> Regua7Dias
+        AvaliarDiasAtraso -- "[Atraso = 14 dias]" --> Regua14Dias
+        AvaliarDiasAtraso -- "[Atraso = 21 dias]" --> Regua21Dias
+        AvaliarDiasAtraso -- "[Sem ação hoje]" --> MergeRegua
         
         Regua7Dias --> MergeRegua
         Regua14Dias --> MergeRegua
         Regua21Dias --> MergeRegua
         MergeRegua --> EndDiario
         
-        AvaliarDiasAtraso -- ">= 30 dias ou >= 2 faturas" --> ObjUsuarioBloqueado[Usuario : BLOQUEADO]
-        ObjUsuarioBloqueado --> AplicarBloqueio
+        %% Decisão que gera alteração de estado do Objeto
+        AvaliarDiasAtraso -- "[Atraso >= 30 dias ou >= 2 faturas]" --> AplicarBloqueio
         AplicarBloqueio --> NotificarBloqueio
         NotificarBloqueio --> BloquearCatraca
+        
+        %% Nó de Objeto acoplado por fluxo de dados (Wazlawick)
+        ObjUsuarioBloqueado["Usuario [BLOQUEADO]"]
+        AplicarBloqueio -.-> ObjUsuarioBloqueado
     end
 
-    subgraph Reativacao["Fluxo Assíncrono de Quitação"]
-        %% Nó de Aceitação de Evento (Accept Event Action)
+    %% Módulo Assíncrono que reage a gatilhos externos (Gateway/Webhook)
+    subgraph Gateway["Gateway de Pagamento"]
+        %% Nó de Aceitação de Evento legítimo da UML (Sintaxe Mermaid >...])
         EventoPagamentoConfirmed>Evento: Pagamento Confirmado]
         DesbloqueioInstantaneo[Executar baixa automática da dívida]
         RestabelecerStatus[Restaurar permissão de acesso]
-        ObjUsuarioReativo[Usuario : ATIVO]
         EndReativacao([ ])
         
-        BloquearCatraca -. "Aguardando evento" .-> EventoPagamentoConfirmed
+        %% Objetos afetados
+        ObjUsuarioReativo["Usuario [ATIVO]"]
+        
+        %% Fluxo Assíncrono
+        BloquearCatraca -. "[Aguardando quitação]" .-> EventoPagamentoConfirmed
         EventoPagamentoConfirmed --> DesbloqueioInstantaneo
         DesbloqueioInstantaneo --> RestabelecerStatus
-        RestabelecerStatus --> ObjUsuarioReativo
-        ObjUsuarioReativo --> EndReativacao
+        RestabelecerStatus --> EndReativacao
+        
+        RestabelecerStatus -.-> ObjUsuarioReativo
     end
 
-    %% Estilização UML
+    %% Estilização UML Estrita (Fundo Clean para Documentações Oficiais)
     style Start fill:#000,stroke:#fff
     style EndDiario fill:#000,stroke:#fff,stroke-width:4px
     style EndReativacao fill:#000,stroke:#fff,stroke-width:4px
-    style ObjUsuarioBloqueado stroke-width:2px
-    style ObjUsuarioReativo stroke-width:2px
-    style EventoPagamentoConfirmed stroke-width:2px
+    style ObjUsuarioBloqueado fill:#fff,stroke:#000,stroke-dasharray: 5 5
+    style ObjUsuarioReativo fill:#fff,stroke:#000,stroke-dasharray: 5 5
+
 ```
 
 ## Detalhamento Textual
