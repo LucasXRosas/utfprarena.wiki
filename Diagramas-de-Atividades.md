@@ -46,7 +46,7 @@ flowchart TD
         
         ChecarVinculoProf -- "Sim" --> ProcessarAluno
         
-        %% Nó de Objeto UML (Wazlawick - Retângulo Reto e Linha Contínua)
+        %% Nó de Objeto UML (Wazlawick - Retângulo de Linha Contínua)
         ProcessarAluno --> ObjFaturaPendente[Fatura : PENDENTE]
         ObjFaturaPendente --> GerarPrimeiraFatura
         
@@ -66,11 +66,11 @@ flowchart TD
         SalvarRegistro --> EndNode
     end
 
-    %% Estilização UML
-    style Start fill:#000,stroke:#000
+    %% Estilização UML (Fundo transparente para leitura perfeita no Dark Mode)
+    style Start fill:#000,stroke:#fff
     style EndNode fill:#000,stroke:#fff,stroke-width:4px
-    style ObjFaturaPendente fill:#fff,stroke:#333,stroke-width:1px
-    style ObjUsuarioAtivo fill:#fff,stroke:#333,stroke-width:1px
+    style ObjFaturaPendente stroke-width:2px
+    style ObjUsuarioAtivo stroke-width:2px
 ```
 
 ## Detalhamento Textual
@@ -143,7 +143,7 @@ flowchart TD
         AtualizarFatura[Alterar estado da fatura]
         RenovarCiclo[Prorrogar acesso por +30 dias]
         
-        %% Nós de Objeto e Estados (Wazlawick - Retângulo Reto e Linha Contínua)
+        %% Nós de Objeto e Estados (Wazlawick)
         ObjFaturaPago[Fatura : PAGO]
         ObjUsuarioAtivo[Usuario : ATIVO]
         EndNode([ ])
@@ -157,13 +157,12 @@ flowchart TD
     end
 
     %% Estilização UML
-    style Start fill:#000,stroke:#000
+    style Start fill:#000,stroke:#fff
     style EndNode fill:#000,stroke:#fff,stroke-width:4px
-    style ForkBar fill:#000,color:#fff,stroke:#000,font-weight:bold
-    style JoinBar fill:#000,color:#fff,stroke:#000,font-weight:bold
-    style ObjFaturaPago fill:#fff,stroke:#333,stroke-width:1px
-    style ObjUsuarioAtivo fill:#fff,stroke:#333,stroke-width:1px
-
+    style ForkBar fill:#000,color:#fff,stroke:#fff,font-weight:bold
+    style JoinBar fill:#000,color:#fff,stroke:#fff,font-weight:bold
+    style ObjFaturaPago stroke-width:2px
+    style ObjUsuarioAtivo stroke-width:2px
 ```
 
 ## Detalhamento Textual
@@ -237,12 +236,12 @@ flowchart TD
     end
 
     %% Estilização UML
-    style Start fill:#000,stroke:#000
+    style Start fill:#000,stroke:#fff
     style EndDiario fill:#000,stroke:#fff,stroke-width:4px
     style EndReativacao fill:#000,stroke:#fff,stroke-width:4px
-    style ObjUsuarioBloqueado fill:#fff,stroke:#333,stroke-width:1px
-    style ObjUsuarioReativo fill:#fff,stroke:#333,stroke-width:1px
-    style EventoPagamentoConfirmed fill:#fff,stroke:#333,stroke-width:2px
+    style ObjUsuarioBloqueado stroke-width:2px
+    style ObjUsuarioReativo stroke-width:2px
+    style EventoPagamentoConfirmed stroke-width:2px
 ```
 
 ## Detalhamento Textual
