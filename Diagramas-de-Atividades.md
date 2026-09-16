@@ -15,11 +15,13 @@ Esta atividade descreve a criação de perfis de acesso pelo Gestor da Arena, ma
 flowchart TD
     %% Subgraphs como Raias UML (Partições)
     subgraph Gestor["Gestor da Arena"]
-        Start([ ]) ---> SolicitarCadastro[Acessar módulo de cadastro]
+        Start([ ])
+        SolicitarCadastro[Acessar módulo de cadastro]
         MergeFormulario{ }
         PreencherFormulario[Preencher formulário: Nome, CPF, E-mail, Telefone]
         EnviarCadastro[Submeter dados cadastrais]
 
+        Start --> SolicitarCadastro
         SolicitarCadastro --> MergeFormulario
         MergeFormulario --> PreencherFormulario
         PreencherFormulario --> EnviarCadastro
@@ -35,24 +37,25 @@ flowchart TD
         
         GerarPrimeiraFatura[Criar cobrança do 1º ciclo]
         FinalizarCadastro[Definir status inicial do Usuário]
+        MergeFinalizacao{ }
         
-        %% Fluxo de Controle e Decisões
+        %% Fluxo de Controle Otimizado
         EnviarCadastro --> ValidaFormulario
-        ValidaFormulario -- "Professor" --> ProcessarProf
-        ValidaFormulario -- "Aluno" --> ChecarVinculoProf
         
+        %% Caminho Aluno
+        ValidaFormulario -- "Aluno" --> ChecarVinculoProf
         ChecarVinculoProf -- "Não" --> ExigirVinculo
         ExigirVinculo --> MergeFormulario
         
         ChecarVinculoProf -- "Sim" --> ProcessarAluno
-        
-        %% Nó de Objeto UML (Wazlawick - Retângulo de Linha Contínua)
         ProcessarAluno --> ObjFaturaPendente[Fatura : PENDENTE]
         ObjFaturaPendente --> GerarPrimeiraFatura
-        
-        MergeFinalizacao{ }
-        ProcessarProf --> MergeFinalizacao
         GerarPrimeiraFatura --> MergeFinalizacao
+
+        %% Caminho Professor (Lado a Lado)
+        ValidaFormulario -- "Professor" --> ProcessarProf
+        ProcessarProf --> MergeFinalizacao
+        
         MergeFinalizacao --> FinalizarCadastro
     end
 
@@ -66,7 +69,7 @@ flowchart TD
         SalvarRegistro --> EndNode
     end
 
-    %% Estilização UML (Fundo transparente para leitura perfeita no Dark Mode)
+    %% Estilização UML
     style Start fill:#000,stroke:#fff
     style EndNode fill:#000,stroke:#fff,stroke-width:4px
     style ObjFaturaPendente stroke-width:2px
