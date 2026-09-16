@@ -87,63 +87,53 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 ### Diagrama UML
 
 ```mermaid
-flowchart TD
-    %% Partições / Raias
-    subgraph Gestor["Gestor da Arena"]
-        Start([ ]) ---> SolicitarCadastro[Acessar módulo de cadastro]
-        MergeFormulario{ }
-        PreencherFormulario[Preencher formulário: Nome, CPF, E-mail, Telefone]
-        EnviarCadastro[Submeter dados cadastrais]
+stateDiagram-v2
+    state "Cron: Processo Agendado" as Cron {
+        [*] --> VarreduraVencimentos: Executar varredura diária
+        VarreduraVencimentos --> IdentificarVencimentos: Filtrar faturas com vencimento próximo
+        
+        state fork_node <<fork>>
+        IdentificarVencimentos --> fork_node
+        
+        fork_node --> DispararEmail: Disparar alerta via E-mail
+        fork_node --> DispararPush: Disparar alerta via App/WhatsApp
+        
+        state join_node <<join>>
+        DispararEmail --> join_node
+        DispararPush --> join_node
+    }
 
-        SolicitarCadastro --> MergeFormulario
-        MergeFormulario --> PreencherFormulario
-        PreencherFormulario --> EnviarCadastro
-    end
+    state "Aluno / Cliente" as Aluno {
+        ReceberAlerta: Receber alerta de fatura aberta
+        join_node --> ReceberAlerta
+    }
 
-    subgraph Sistema["API / Sistema Arena"]
-        ValidaFormulario{Perfil do Usuário?}
-        ChecarVinculoProf{Possui Professor Vinculado?}
-        ExigirVinculo[Exibir erro de vínculo obrigatório]
-        
-        ProcessarProf[Persistir perfil Professor]
-        ProcessarAluno[Persistir perfil Aluno e associar Professor]
-        
-        GerarPrimeiraFatura[Criar cobrança do 1º ciclo]
-        FinalizarCadastro[Definir status inicial do Usuário]
-        
-        %% Fluxos de Decisão e Merge
-        EnviarCadastro --> ValidaFormulario
-        ValidaFormulario -- "Professor" --> ProcessarProf
-        ValidaFormulario -- "Aluno" --> ChecarVinculoProf
-        
-        ChecarVinculoProf -- "Não" --> ExigirVinculo
-        ExigirVinculo --> MergeFormulario
-        
-        ChecarVinculoProf -- "Sim" --> ProcessarAluno
-        ProcessarAluno --> ObjFaturaPendente[/ "Fatura [PENDENTE]" /]
-        ObjFaturaPendente --> GerarPrimeiraFatura
-        
-        MergeFinalizacao{ }
-        ProcessarProf --> MergeFinalizacao
-        GerarPrimeiraFatura --> MergeFinalizacao
-        MergeFinalizacao --> FinalizarCadastro
-    end
+    state "Gateway de Pagamento" as Gateway {
+        EscolherPagamento: Meio de Pagamento?
+        GerarPIX: Criar QR Code PIX
+        ProcessarCartao: Autorizar transação de crédito
+        ConfirmarGateway: Processar liquidação financeira
+        DispararWebhook: Disparar callback de pagamento
 
-    subgraph BD["Banco de Dados / Repositório"]
-        ObjUsuarioAtivo[/ "Usuario [ATIVO]" /]
-        SalvarRegistro[Salvar Registro no Repositório]
-        EndNode([ ])
+        ReceberAlerta --> EscolherPagamento
+        EscolherPagamento --> GerarPIX: PIX
+        EscolherPagamento --> ProcessarCartao: Cartão
         
-        FinalizarCadastro --> ObjUsuarioAtivo
-        ObjUsuarioAtivo --> SalvarRegistro
-        SalvarRegistro --> EndNode
-    end
+        GerarPIX --> ConfirmarGateway
+        ProcessarCartao --> ConfirmarGateway
+        ConfirmarGateway --> DispararWebhook
+    }
 
-    %% Estilização semântica UML
-    style Start fill:#000,stroke:#000,width:20px,height:20px
-    style EndNode fill:#000,stroke:#fff,stroke-width:4px,width:20px,height:20px
-    style ObjFaturaPendente stroke-dasharray: 5 5,fill:#fff,stroke:#333
-    style ObjUsuarioAtivo stroke-dasharray: 5 5,fill:#fff,stroke:#333
+    state "API / Sistema Arena" as API {
+        ProcessarBaixa: Validar payload do Webhook
+        AtualizarFatura: Alterar estado para Fatura [PAGO]
+        RenovarCiclo: Prorrogar acesso (+30 dias) / Usuario [ATIVO]
+
+        DispararWebhook --> ProcessarBaixa
+        ProcessarBaixa --> AtualizarFatura
+        AtualizarFatura --> RenovarCiclo
+        RenovarCiclo --> [*]
+    }
 
 ```
 
