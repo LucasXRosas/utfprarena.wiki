@@ -94,8 +94,9 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 
 ```mermaid
 flowchart TD
-    subgraph Cron["Processo Agendado / Cron"]
-        Start([ ]) ---> VarreduraVencimentos[Executar varredura diária]
+subgraph Cron["Processo Agendado / Cron"]
+        Start([ ])
+        VarreduraVencimentos[Executar varredura diária]
         IdentificarVencimentos[Filtrar faturas com vencimento próximo]
         
         %% Barra de Fork (Paralelismo UML)
@@ -188,7 +189,8 @@ Esta atividade descreve a verificação automatizada de pendências financeiras,
 ```mermaid
 flowchart TD
     subgraph Cron["Processo Agendado / Cron"]
-        Start([ ]) ---> ChecagemInadimplencia[Executar varredura na madrugada]
+        Start([ ])
+        ChecagemInadimplencia[Executar varredura na madrugada]
         AvaliarDiasAtraso{Dias de Atraso / Débitos?}
         
         Start --> ChecagemInadimplencia
