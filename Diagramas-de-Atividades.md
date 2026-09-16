@@ -12,41 +12,56 @@ Esta atividade descreve a criação de perfis de acesso pelo Gestor da Arena, ma
 
 ### Diagrama UML
 
-```mermaid
-stateDiagram-v2
-    state "Gestor da Arena" as Gestor {
-        [*] --> SolicitarCadastro: Acessa módulo de cadastro
-        SolicitarCadastro --> PreencherFormulario: Informa Nome, CPF, E-mail e Telefone
-        PreencherFormulario --> EnviarCadastro: Submete dados cadastrais
-    }
+flowchart TD
+    %% Definição das Raias (Swimlanes)
+    subgraph Gestor["Gestor da Arena"]
+        Start([ ]) ---> SolicitarCadastro[Acessar módulo de cadastro]
+        PreencherFormulario[Preencher formulário: Nome, CPF, E-mail, Telefone]
+        EnviarCadastro[Submeter dados cadastrais]
+        
+        SolicitarCadastro --> PreencherFormulario
+        PreencherFormulario --> EnviarCadastro
+    end
 
-    state "API / Sistema" as Sistema {
-        EnviarCadastro --> ValidaFormulario: Recebe e valida dados
+    subgraph Sistema["API / Sistema Arena"]
+        ValidaFormulario{Perfil do Usuário?}
+        ChecarVinculoProf{Possui Professor Vinculado?}
+        ExigirVinculo[Exibir erro de vínculo obrigatório]
         
-        state ValidaFormulario <<choice>>
-        ValidaFormulario --> ProcessarProf: [Perfil == Professor]
-        ValidaFormulario --> ChecarVinculoProf: [Perfil == Aluno]
+        ProcessarProf[Persistir perfil Professor]
+        ProcessarAluno[Persistir perfil Aluno e associar Professor]
         
-        ChecarVinculoProf --> ExigirVinculo: [Sem Professor Vinculado]
-        ExigirVinculo --> PreencherFormulario: Exibir erro de vínculo obrigatório
+        GerarPrimeiraFatura[Criar cobrança do 1º ciclo]
+        FinalizarCadastro[Definir status inicial]
         
-        ChecarVinculoProf --> ProcessarAluno: [Professor Válido Selecionado]
+        %% Fluxo de Validação
+        EnviarCadastro --> ValidaFormulario
+        ValidaFormulario -- "Professor" --> ProcessarProf
+        ValidaFormulario -- "Aluno" --> ChecarVinculoProf
         
-        ProcessarProf --> CriarUsuarioProf: Persistir perfil Professor
-        ProcessarAluno --> CriarUsuarioAluno: Persistir perfil Aluno e associar Professor
+        %% Fluxo do Aluno
+        ChecarVinculoProf -- "Não" --> ExigirVinculo
+        ExigirVinculo --> PreencherFormulario
         
-        CriarUsuarioProf --> EndChoice: Mescla de perfis
-        CriarUsuarioAluno --> GerarPrimeiraFatura: Criar cobrança do 1º ciclo
-        GerarPrimeiraFatura --> EndChoice: Mescla de perfis
+        ChecarVinculoProf -- "Sim" --> ProcessarAluno
+        ProcessarAluno --> GerarPrimeiraFatura
         
-        state EndChoice <<choice>>
-        EndChoice --> FinalizarCadastro: Definir status inicial
-    }
+        %% Unificação dos Fluxos (Merge)
+        ProcessarProf --> FinalizarCadastro
+        GerarPrimeiraFatura --> FinalizarCadastro
+    end
 
-    state "Banco de Dados / Repositório" as BD {
-        FinalizarCadastro --> SalvarRegistro: [Objeto: Usuario (Status = ATIVO)]
-        SalvarRegistro --> [*]: Cadastro Concluído
-    }
+    subgraph BD["Banco de Dados / Repositório"]
+        SalvarRegistro[Salvar Registro: Objeto Usuario]
+        EndNode([ ])
+        
+        FinalizarCadastro --> SalvarRegistro
+        SalvarRegistro --> EndNode
+    end
+
+    %% Estilização dos Nós de Início e Fim da UML
+    style Start fill:#000,stroke:#000,width:20px,height:20px
+    style EndNode fill:#000,stroke:#fff,stroke-width:4px,width:20px,height:20px
 ```
 
 ## Detalhamento Textual
