@@ -46,7 +46,7 @@ flowchart TD
         
         ChecarVinculoProf -- "Sim" --> ProcessarAluno
         
-        %% Nó de Objeto UML (Wazlawick)
+        %% Nó de Objeto UML (Wazlawick - Retângulo Reto e Linha Contínua)
         ProcessarAluno --> ObjFaturaPendente[Fatura : PENDENTE]
         ObjFaturaPendente --> GerarPrimeiraFatura
         
@@ -69,8 +69,8 @@ flowchart TD
     %% Estilização UML
     style Start fill:#000,stroke:#000
     style EndNode fill:#000,stroke:#fff,stroke-width:4px
-    style ObjFaturaPendente stroke-dasharray: 5 5,fill:#fff,stroke:#333
-    style ObjUsuarioAtivo stroke-dasharray: 5 5,fill:#fff,stroke:#333
+    style ObjFaturaPendente fill:#fff,stroke:#333,stroke-width:1px
+    style ObjUsuarioAtivo fill:#fff,stroke:#333,stroke-width:1px
 ```
 
 ## Detalhamento Textual
@@ -143,7 +143,7 @@ flowchart TD
         AtualizarFatura[Alterar estado da fatura]
         RenovarCiclo[Prorrogar acesso por +30 dias]
         
-        %% Nós de Objeto e Estados (Wazlawick)
+        %% Nós de Objeto e Estados (Wazlawick - Retângulo Reto e Linha Contínua)
         ObjFaturaPago[Fatura : PAGO]
         ObjUsuarioAtivo[Usuario : ATIVO]
         EndNode([ ])
@@ -161,8 +161,8 @@ flowchart TD
     style EndNode fill:#000,stroke:#fff,stroke-width:4px
     style ForkBar fill:#000,color:#fff,stroke:#000,font-weight:bold
     style JoinBar fill:#000,color:#fff,stroke:#000,font-weight:bold
-    style ObjFaturaPago stroke-dasharray: 5 5,fill:#fff,stroke:#333
-    style ObjUsuarioAtivo stroke-dasharray: 5 5,fill:#fff,stroke:#333
+    style ObjFaturaPago fill:#fff,stroke:#333,stroke-width:1px
+    style ObjUsuarioAtivo fill:#fff,stroke:#333,stroke-width:1px
 
 ```
 
@@ -222,7 +222,7 @@ flowchart TD
     end
 
     subgraph Reativacao["Fluxo Assíncrono de Quitação"]
-        %% Substituição da bola branca pelo formato de Sinal/Evento (Accept Event)
+        %% Nó de Aceitação de Evento (Accept Event Action)
         EventoPagamentoConfirmed>Evento: Pagamento Confirmado]
         DesbloqueioInstantaneo[Executar baixa automática da dívida]
         RestabelecerStatus[Restaurar permissão de acesso]
@@ -240,8 +240,8 @@ flowchart TD
     style Start fill:#000,stroke:#000
     style EndDiario fill:#000,stroke:#fff,stroke-width:4px
     style EndReativacao fill:#000,stroke:#fff,stroke-width:4px
-    style ObjUsuarioBloqueado stroke-dasharray: 5 5,fill:#fff,stroke:#333
-    style ObjUsuarioReativo stroke-dasharray: 5 5,fill:#fff,stroke:#333
+    style ObjUsuarioBloqueado fill:#fff,stroke:#333,stroke-width:1px
+    style ObjUsuarioReativo fill:#fff,stroke:#333,stroke-width:1px
     style EventoPagamentoConfirmed fill:#fff,stroke:#333,stroke-width:2px
 ```
 
