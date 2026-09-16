@@ -93,47 +93,74 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 ### Diagrama UML
 
 ```mermaid
-stateDiagram-v2
-    %% Definição das Raias/Partições Oficiais em UML de Estado
-    state "API / Sistema Arena" as Sistema {
-        [*] --> Varredura : Disparo Temporal (Varredura Diária)
-        Varredura --> Filtrar : Filtrar faturas com vencimento próximo
+flowchart LR
+    %% Configuração de fluxo horizontal (LR) mata os bugs de alinhamento vertical
+    subgraph Sistema["API / Sistema Arena"]
+        Start([Disparo Temporal: Varredura Diária]) ---> IdentificarVencimentos[Filtrar faturas com vencimento próximo]
         
-        %% Fork Nativo da UML (Gera a barra preta horizontal perfeita automaticamente)
-        state fork_state <<fork>>
-        Filtrar --> fork_state
+        %% Barras de Sincronização UML Reais (Verticais e Limpas)
+        ForkBar[" "]
+        JoinBar[" "]
         
-        fork_state --> Email : Disparar alerta via E-mail
-        fork_state --> Push : Disparar alerta via App/WhatsApp
+        DispararEmail[Disparar alerta via E-mail]
+        DispararPush[Disparar alerta via App/WhatsApp]
         
-        %% Join Nativo da UML (Gera a barra preta de fechamento perfeitamente alinhada)
-        state join_state <<join>>
-        Email --> join_state
-        Push --> join_state
-    }
+        IdentificarVencimentos --> ForkBar
+        ForkBar --> DispararEmail & DispararPush
+        DispararEmail & DispararPush --> JoinBar
+    end
 
-    state "Aluno / Cliente" as Aluno {
-        join_state --> Receber : Receber alerta de fatura aberta
+    subgraph Aluno["Aluno / Cliente"]
+        ReceberAlerta[Receber alerta de fatura aberta]
+        EscolherPagamento{ }
         
-        state escolher_p <<choice>>
-        Receber --> escolher_p
-    }
+        JoinBar --> ReceberAlerta
+        ReceberAlerta --> EscolherPagamento
+    end
 
-    state "Gateway de Pagamento" as Gateway {
-        escolher_p --> Pix : [PIX]
-        escolher_p --> Cartao : [Cartão]
+    subgraph Gateway["Gateway de Pagamento / Adquirente"]
+        GerarPayloadPIX[Criar QR Code PIX]
+        ProcessarTransacao[Autorizar transação de crédito]
+        ConfirmarGateway[Processar liquidação financeira]
+        DispararWebhook[Disparar callback de pagamento]
         
-        Pix --> Confirmar
-        Cartao --> Confirmar
-        Confirmar --> Webhook : Disparar callback de pagamento
-    }
+        MergePagamento{ }
+        
+        EscolherPagamento -- "[PIX]" --> GerarPayloadPIX
+        EscolherPagamento -- "[Cartão]" --> ProcessarTransacao
+        
+        GerarPayloadPIX & ProcessarTransacao --> MergePagamento
+        MergePagamento --> ConfirmarGateway
+        ConfirmarGateway --> DispararWebhook
+    end
 
-    state "API / Processamento de Saldo" as API_Saldo {
-        Webhook --> Baixa : Validar payload do Webhook
-        Baixa --> Atualizar : Alterar estado da fatura
-        Atualizar --> Renovar : Prorrogar acesso por +30 dias
-        Renovar --> [*]
-    }
+    subgraph API_Saldo["API / Processamento de Saldo"]
+        ProcessarBaixa[Validar payload do Webhook]
+        AtualizarFatura[Alterar estado da fatura]
+        RenovarCiclo[Prorrogar acesso por +30 dias]
+        EndNode([ ])
+        
+        %% Nós de dados acoplados lateralmente para não quebrar a lógica de fluxo
+        ObjFaturaPago["Fatura [PAGO]"]
+        ObjUsuarioAtivo["Usuario [ATIVO]"]
+        
+        DispararWebhook --> ProcessarBaixa
+        ProcessarBaixa --> AtualizarFatura
+        AtualizarFatura -.-> ObjFaturaPago
+        
+        AtualizarFatura --> RenovarCiclo
+        RenovarCiclo -.-> ObjUsuarioAtivo
+        RenovarCiclo --> EndNode
+    end
+
+    %% Estilização para fixar as barras pretas verticais da UML (invertidas para o padrão LR)
+    style ForkBar fill:#000,stroke:#000,width:6px,height:120px
+    style JoinBar fill:#000,stroke:#000,width:6px,height:120px
+    style Start fill:#000,stroke:#fff
+    style EndNode fill:#000,stroke:#fff,stroke-width:4px
+    style ObjFaturaPago fill:#fff,stroke:#000,stroke-dasharray: 5 5
+    style ObjUsuarioAtivo fill:#fff,stroke:#000,stroke-dasharray: 5 5
+
 
 ```
 
