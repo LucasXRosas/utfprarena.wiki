@@ -171,7 +171,7 @@ flowchart TD
 ```
 
 ## Imagem Horizontal
-<img max-width: 100% height: auto alt="Atividade 2" src="https://github.com/user-attachments/assets/66ebce41-c497-49f4-84ac-3641c79fcbe3" />
+<img style="width: 100%; height: auto;" alt="Atividade 2" src="https://github.com/user-attachments/assets/66ebce41-c497-49f4-84ac-3641c79fcbe3" />
 
 ## Detalhamento Textual
 * Monitoramento Continuado: Um job agendado executa diariamente a busca por faturas cujo vencimento expira em $X$ dias.
@@ -255,7 +255,7 @@ flowchart TD
 ```
 
 ## Imagem Horizontal
-<img max-width: 100% height: auto alt="Atividade 3" src="https://github.com/user-attachments/assets/f0f52e4d-634e-48e6-818d-1a3f19a00db1" />
+<img style="width: 100%; height: auto;" alt="Atividade 3" src="https://github.com/user-attachments/assets/f0f52e4d-634e-48e6-818d-1a3f19a00db1" />
 
 ## Detalhamento Textual
 
