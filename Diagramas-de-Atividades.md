@@ -205,7 +205,6 @@ flowchart TD
         NotificarBloqueio[Enviar aviso de suspensão ao aluno]
         BloquearCatraca[Negar requisições no endpoint CheckAccess]
         
-        %% Caminhos Alternativos e Fusão (Merge)
         AvaliarDiasAtraso -- "7 dias" --> Regua7Dias
         AvaliarDiasAtraso -- "14 dias" --> Regua14Dias
         AvaliarDiasAtraso -- "21 dias" --> Regua21Dias
@@ -216,7 +215,6 @@ flowchart TD
         Regua21Dias --> MergeRegua
         MergeRegua --> EndDiario
         
-        %% Mudança de Estado de Objeto
         AvaliarDiasAtraso -- ">= 30 dias ou >= 2 faturas" --> ObjUsuarioBloqueado[Usuario : BLOQUEADO]
         ObjUsuarioBloqueado --> AplicarBloqueio
         AplicarBloqueio --> NotificarBloqueio
@@ -224,7 +222,8 @@ flowchart TD
     end
 
     subgraph Reativacao["Fluxo Assíncrono de Quitação"]
-        EventoPagamentoConfirmed(( Evento: Pagamento Confirmado ))
+        %% Substituição da bola branca pelo formato de Sinal/Evento (Accept Event)
+        EventoPagamentoConfirmed>Evento: Pagamento Confirmado]
         DesbloqueioInstantaneo[Executar baixa automática da dívida]
         RestabelecerStatus[Restaurar permissão de acesso]
         ObjUsuarioReativo[Usuario : ATIVO]
