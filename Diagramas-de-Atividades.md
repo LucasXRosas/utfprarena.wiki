@@ -12,56 +12,7 @@ Esta atividade descreve a criação de perfis de acesso pelo Gestor da Arena, ma
 
 ### Diagrama UML
 ```mermaid
-flowchart TD
-    %% Definição das Raias (Swimlanes)
-    subgraph Gestor["Gestor da Arena"]
-        Start([ ]) ---> SolicitarCadastro[Acessar módulo de cadastro]
-        PreencherFormulario[Preencher formulário: Nome, CPF, E-mail, Telefone]
-        EnviarCadastro[Submeter dados cadastrais]
-        
-        SolicitarCadastro --> PreencherFormulario
-        PreencherFormulario --> EnviarCadastro
-    end
-
-    subgraph Sistema["API / Sistema Arena"]
-        ValidaFormulario{Perfil do Usuário?}
-        ChecarVinculoProf{Possui Professor Vinculado?}
-        ExigirVinculo[Exibir erro de vínculo obrigatório]
-        
-        ProcessarProf[Persistir perfil Professor]
-        ProcessarAluno[Persistir perfil Aluno e associar Professor]
-        
-        GerarPrimeiraFatura[Criar cobrança do 1º ciclo]
-        FinalizarCadastro[Definir status inicial]
-        
-        %% Fluxo de Validação
-        EnviarCadastro --> ValidaFormulario
-        ValidaFormulario -- "Professor" --> ProcessarProf
-        ValidaFormulario -- "Aluno" --> ChecarVinculoProf
-        
-        %% Fluxo do Aluno
-        ChecarVinculoProf -- "Não" --> ExigirVinculo
-        ExigirVinculo --> PreencherFormulario
-        
-        ChecarVinculoProf -- "Sim" --> ProcessarAluno
-        ProcessarAluno --> GerarPrimeiraFatura
-        
-        %% Unificação dos Fluxos (Merge)
-        ProcessarProf --> FinalizarCadastro
-        GerarPrimeiraFatura --> FinalizarCadastro
-    end
-
-    subgraph BD["Banco de Dados / Repositório"]
-        SalvarRegistro[Salvar Registro: Objeto Usuario]
-        EndNode([ ])
-        
-        FinalizarCadastro --> SalvarRegistro
-        SalvarRegistro --> EndNode
-    end
-
-    %% Estilização dos Nós de Início e Fim da UML
-    style Start fill:#000,stroke:#000,width:20px,height:20px
-    style EndNode fill:#000,stroke:#fff,stroke-width:4px,width:20px,height:20px
+<img width="657" height="927" alt="image" src="https://github.com/user-attachments/assets/1b840ace-9ca3-40ca-87c3-cf25f15356de" />
 ```
 
 ## Detalhamento Textual
