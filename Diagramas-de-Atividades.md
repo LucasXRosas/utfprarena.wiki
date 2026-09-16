@@ -93,26 +93,32 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 ### Diagrama UML
 
 ```mermaid
-flowchart LR
-    %% Configuração de fluxo horizontal (LR) mata os bugs de alinhamento vertical
-    subgraph Sistema["API / Sistema Arena"]
-        Start([Disparo Temporal: Varredura Diária]) ---> IdentificarVencimentos[Filtrar faturas com vencimento próximo]
+flowchart TD
+    subgraph Cron["Processo Agendado / Cron"]
+        Start([ ]) ---> VarreduraVencimentos[Executar varredura diária]
+        IdentificarVencimentos[Filtrar faturas com vencimento próximo]
         
-        %% Barras de Sincronização UML Reais (Verticais e Limpas)
-        ForkBar[" "]
-        JoinBar[" "]
-        
+        %% Barra de Fork (Paralelismo UML)
+        ForkBar["━━━━ FORK ━━━━"]
         DispararEmail[Disparar alerta via E-mail]
         DispararPush[Disparar alerta via App/WhatsApp]
+        JoinBar["━━━━ JOIN ━━━━"]
         
+        Start --> VarreduraVencimentos
+        VarreduraVencimentos --> IdentificarVencimentos
         IdentificarVencimentos --> ForkBar
-        ForkBar --> DispararEmail & DispararPush
-        DispararEmail & DispararPush --> JoinBar
+        
+        ForkBar --> DispararEmail
+        ForkBar --> DispararPush
+        
+        DispararEmail --> JoinBar
+        DispararPush --> JoinBar
     end
 
     subgraph Aluno["Aluno / Cliente"]
         ReceberAlerta[Receber alerta de fatura aberta]
-        EscolherPagamento{ }
+        EscolherPagamento{Meio de Pagamento?}
+        MergePagamento{ }
         
         JoinBar --> ReceberAlerta
         ReceberAlerta --> EscolherPagamento
@@ -124,43 +130,40 @@ flowchart LR
         ConfirmarGateway[Processar liquidação financeira]
         DispararWebhook[Disparar callback de pagamento]
         
-        MergePagamento{ }
+        EscolherPagamento -- "PIX" --> GerarPayloadPIX
+        EscolherPagamento -- "Cartão" --> ProcessarTransacao
         
-        EscolherPagamento -- "[PIX]" --> GerarPayloadPIX
-        EscolherPagamento -- "[Cartão]" --> ProcessarTransacao
-        
-        GerarPayloadPIX & ProcessarTransacao --> MergePagamento
+        GerarPayloadPIX --> MergePagamento
+        ProcessarTransacao --> MergePagamento
         MergePagamento --> ConfirmarGateway
         ConfirmarGateway --> DispararWebhook
     end
 
-    subgraph API_Saldo["API / Processamento de Saldo"]
+    subgraph API["API / Sistema Arena"]
         ProcessarBaixa[Validar payload do Webhook]
         AtualizarFatura[Alterar estado da fatura]
         RenovarCiclo[Prorrogar acesso por +30 dias]
+        
+        %% Nós de Objeto e Estados (Wazlawick)
+        ObjFaturaPago[Fatura : PAGO]
+        ObjUsuarioAtivo[Usuario : ATIVO]
         EndNode([ ])
         
-        %% Nós de dados acoplados lateralmente para não quebrar a lógica de fluxo
-        ObjFaturaPago["Fatura [PAGO]"]
-        ObjUsuarioAtivo["Usuario [ATIVO]"]
-        
         DispararWebhook --> ProcessarBaixa
-        ProcessarBaixa --> AtualizarFatura
-        AtualizarFatura -.-> ObjFaturaPago
-        
+        ProcessarBaixa --> ObjFaturaPago
+        ObjFaturaPago --> AtualizarFatura
         AtualizarFatura --> RenovarCiclo
-        RenovarCiclo -.-> ObjUsuarioAtivo
-        RenovarCiclo --> EndNode
+        RenovarCiclo --> ObjUsuarioAtivo
+        ObjUsuarioAtivo --> EndNode
     end
 
-    %% Estilização para fixar as barras pretas verticais da UML (invertidas para o padrão LR)
-    style ForkBar fill:#000,stroke:#000,width:6px,height:120px
-    style JoinBar fill:#000,stroke:#000,width:6px,height:120px
+    %% Estilização UML
     style Start fill:#000,stroke:#fff
     style EndNode fill:#000,stroke:#fff,stroke-width:4px
-    style ObjFaturaPago fill:#fff,stroke:#000,stroke-dasharray: 5 5
-    style ObjUsuarioAtivo fill:#fff,stroke:#000,stroke-dasharray: 5 5
-
+    style ForkBar fill:#000,color:#fff,stroke:#fff,font-weight:bold
+    style JoinBar fill:#000,color:#fff,stroke:#fff,font-weight:bold
+    style ObjFaturaPago stroke-width:2px
+    style ObjUsuarioAtivo stroke-width:2px
 
 ```
 
