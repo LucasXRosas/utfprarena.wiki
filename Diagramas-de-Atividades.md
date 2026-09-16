@@ -94,7 +94,7 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 
 ```mermaid
 flowchart TD
-subgraph Cron["Processo Agendado / Cron"]
+    subgraph Cron["Processo Agendado / Cron"]
         Start([ ])
         VarreduraVencimentos[Executar varredura diária]
         IdentificarVencimentos[Filtrar faturas com vencimento próximo]
@@ -119,7 +119,6 @@ subgraph Cron["Processo Agendado / Cron"]
     subgraph Aluno["Aluno / Cliente"]
         ReceberAlerta[Receber alerta de fatura aberta]
         EscolherPagamento{Meio de Pagamento?}
-        MergePagamento{ }
         
         JoinBar --> ReceberAlerta
         ReceberAlerta --> EscolherPagamento
@@ -128,6 +127,7 @@ subgraph Cron["Processo Agendado / Cron"]
     subgraph Gateway["Gateway de Pagamento / Adquirente"]
         GerarPayloadPIX[Criar QR Code PIX]
         ProcessarTransacao[Autorizar transação de crédito]
+        MergePagamento{ }
         ConfirmarGateway[Processar liquidação financeira]
         DispararWebhook[Disparar callback de pagamento]
         
@@ -136,6 +136,7 @@ subgraph Cron["Processo Agendado / Cron"]
         
         GerarPayloadPIX --> MergePagamento
         ProcessarTransacao --> MergePagamento
+        
         MergePagamento --> ConfirmarGateway
         ConfirmarGateway --> DispararWebhook
     end
