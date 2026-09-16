@@ -83,45 +83,69 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 ### Diagrama UML
 
 ```mermaid
-stateDiagram-v2
-    state "Processo Agendado / Cron" as Cron {
-        [*] --> VarreduraVencimentos: Roda diariamente
-        VarreduraVencimentos --> IdentificarVencimentos: Filtrar faturas com vencimento próximo
-        IdentificarVencimentos --> ForkNotificacao: Faltando X dias
+flowchart TD
+    subgraph Cron["Processo Agendado / Cron"]
+        Start([ ]) ---> VarreduraVencimentos[Executar varredura diária]
+        IdentificarVencimentos[Filtrar faturas com vencimento próximo]
         
-        state ForkNotificacao <<fork>>
-        ForkNotificacao --> DispararEmail: [Via E-mail]
-        ForkNotificacao --> DispararPush: [Via App/WhatsApp]
+        ForkNotificacao{ }
+        DispararEmail[Disparar alerta via E-mail]
+        DispararPush[Disparar alerta via App/WhatsApp]
+        JoinNotificacao{ }
         
-        state JoinNotificacao <<join>>
+        Start --> VarreduraVencimentos
+        VarreduraVencimentos --> IdentificarVencimentos
+        
+        %% Barra de Fork (Paralelismo)
+        IdentificarVencimentos --> ForkNotificacao
+        ForkNotificacao --> DispararEmail
+        ForkNotificacao --> DispararPush
+        
+        %% Barra de Join (Sincronização)
         DispararEmail --> JoinNotificacao
         DispararPush --> JoinNotificacao
-    }
+    end
 
-    state "Aluno / Cliente" as Aluno {
-        JoinNotificacao --> ReceberAlerta: Notificado sobre faturamento
-        ReceberAlerta --> EscolherPagamento: Acessa fatura aberta
+    subgraph Aluno["Aluno / Cliente"]
+        ReceberAlerta[Receber alerta de fatura aberta]
+        EscolherPagamento{Meio de Pagamento?}
         
-        state EscolherPagamento <<choice>>
-        EscolherPagamento --> SolicitacaoPIX: [Meio == PIX]
-        EscolherPagamento --> SolicitacaoCartao: [Meio == Cartão]
-    }
+        JoinNotificacao --> ReceberAlerta
+        ReceberAlerta --> EscolherPagamento
+    end
 
-    state "Gateway de Pagamento / Adquirente" as Gateway {
-        SolicitacaoPIX --> GerarPayloadPIX: Criar QR Code / Copia e Cola
-        SolicitacaoCartao --> ProcessarTransacao: Autorizar transação de crédito
+    subgraph Gateway["Gateway de Pagamento / Adquirente"]
+        GerarPayloadPIX[Criar QR Code / Copia e Cola]
+        ProcessarTransacao[Autorizar transação de crédito]
+        ConfirmarGateway[Processar liquidação financeira]
+        DispararWebhook[Disparar callback de pagamento]
         
-        GerarPayloadPIX --> ConfirmarGateway: Pagamento realizado pelo Aluno
-        ProcessarTransacao --> ConfirmarGateway: Transação aprovada
-        ConfirmarGateway --> DispararWebhook: Enviar Callback de pagamento
-    }
+        EscolherPagamento -- "PIX" --> GerarPayloadPIX
+        EscolherPagamento -- "Cartão" --> ProcessarTransacao
+        
+        GerarPayloadPIX --> ConfirmarGateway
+        ProcessarTransacao --> ConfirmarGateway
+        ConfirmarGateway --> DispararWebhook
+    end
 
-    state "API / Sistema Arena" as API {
-        DispararWebhook --> ProcessarBaixa: Recebe payload validado
-        ProcessarBaixa --> AtualizarFatura: Alterar estado [Fatura: PAGO]
-        AtualizarFatura --> RenovarCiclo: Prorrogar acesso por +30 dias
-        RenovarCiclo --> [*]: Manter Status ATIVO
-    }
+    subgraph API["API / Sistema Arena"]
+        ProcessarBaixa[Validar payload do Webhook]
+        AtualizarFatura[Alterar estado para Fatura: PAGO]
+        RenovarCiclo[Prorrogar acesso por +30 dias]
+        EndNode([ ])
+        
+        DispararWebhook --> ProcessarBaixa
+        ProcessarBaixa --> AtualizarFatura
+        AtualizarFatura --> RenovarCiclo
+        RenovarCiclo --> EndNode
+    end
+
+    %% Estilização dos Nós e Barras da UML
+    style Start fill:#000,stroke:#000,width:20px,height:20px
+    style EndNode fill:#000,stroke:#fff,stroke-width:4px,width:20px,height:20px
+    style ForkNotificacao fill:#000,stroke:#000,width:80px,height:8px
+    style JoinNotificacao fill:#000,stroke:#000,width:80px,height:8px
+
 ```
 
 ## Detalhamento Textual
@@ -143,42 +167,63 @@ Esta atividade descreve a verificação automatizada de pendências financeiras,
 ### Diagrama UML
 
 ```mermaid
-stateDiagram-v2
-    state "Processo Agendado / Cron" as Cron {
-        [*] --> ChecagemInadimplencia: Executa na madrugada
-        ChecagemInadimplencia --> AvaliarDiasAtraso: Buscar faturas vencidas
-    }
-
-    state "API / Sistema" as Sistema {
-        state AvaliarDiasAtraso <<choice>>
-        AvaliarDiasAtraso --> Regua7Dias: [Atraso == 7 dias]
-        AvaliarDiasAtraso --> Regua14Dias: [Atraso == 14 dias]
-        AvaliarDiasAtraso --> Regua21Dias: [Atraso == 21 dias]
-        AvaliarDiasAtraso --> AplicarBloqueio: [Atraso >= 30 dias ou >= 2 Faturas Vencidas]
-        AvaliarDiasAtraso --> MergeRegua: [Sem critérios de ação hoje]
-
-        Regua7Dias --> EnviarAviso1: Disparar 1º Lembrete
-        Regua14Dias --> EnviarAviso2: Disparar 2º Lembrete
-        Regua21Dias --> EnviarAviso3: Disparar 3º Lembrete
+flowchart TD
+    subgraph Cron["Processo Agendado / Cron"]
+        Start([ ]) ---> ChecagemInadimplencia[Executar varredura na madrugada]
+        AvaliarDiasAtraso{Dias de Atraso?}
         
-        EnviarAviso1 --> MergeRegua
-        EnviarAviso2 --> MergeRegua
-        EnviarAviso3 --> MergeRegua
+        Start --> ChecagemInadimplencia
+        ChecagemInadimplencia --> AvaliarDiasAtraso
+    end
 
-        state MergeRegua <<choice>>
-        MergeRegua --> [*]: Finalizar varredura do dia
+    subgraph Sistema["API / Sistema Arena"]
+        Regua7Dias[Disparar 1º Lembrete]
+        Regua14Dias[Disparar 2º Lembrete]
+        Regua21Dias[Disparar 3º Lembrete]
+        MergeRegua{ }
+        EndDiario([ ])
+        
+        AplicarBloqueio[Atualizar status para Usuario: BLOQUEADO]
+        NotificarBloqueio[Enviar aviso de suspensão ao aluno]
+        BloquearCatraca[Negar requisições no endpoint CheckAccess]
+        
+        %% Decisões da Régua
+        AvaliarDiasAtraso -- "Atraso == 7 dias" --> Regua7Dias
+        AvaliarDiasAtraso -- "Atraso == 14 dias" --> Regua14Dias
+        AvaliarDiasAtraso -- "Atraso == 21 dias" --> Regua21Dias
+        AvaliarDiasAtraso -- "Sem ações hoje" --> MergeRegua
+        AvaliarDiasAtraso -- "Atraso >= 30 dias ou >= 2 faturas" --> AplicarBloqueio
+        
+        %% Junções da Régua (Merge)
+        Regua7Dias --> MergeRegua
+        Regua14Dias --> MergeRegua
+        Regua21Dias --> MergeRegua
+        MergeRegua --> EndDiario
+        
+        %% Fluxo de Bloqueio
+        AplicarBloqueio --> NotificarBloqueio
+        NotificarBloqueio --> BloquearCatraca
+    end
 
-        AplicarBloqueio --> AlterarEstadoAluno: Atualizar [Usuario: BLOQUEADO]
-        AlterarEstadoAluno --> NotificarBloqueio: Enviar aviso de suspensão ao aluno
-        NotificarBloqueio --> BloquearCatraca: Negar requisições do endpoint CheckAccess
-    }
+    subgraph Reativacao["Fluxo Reativo de Quitação"]
+        AguardarPagamento[Impedir acesso do Aluno na Catraca]
+        IdentificarQuitacao[Detectar pagamento dos débitos]
+        DesbloqueioInstantaneo[Executar baixa automática de mensalidade]
+        RestabelecerStatus[Atualizar status para Usuario: ATIVO]
+        EndReativacao([ ])
+        
+        BloquearCatraca --> AguardarPagamento
+        AguardarPagamento --> IdentificarQuitacao
+        IdentificarQuitacao --> DesbloqueioInstantaneo
+        DesbloqueioInstantaneo --> RestabelecerStatus
+        RestabelecerStatus --> EndReativacao
+    end
 
-    state "Fluxo Reativo de Quitacao" as Reativacao {
-        BloquearCatraca --> AguardarPagamento: Aluno impedido de acessar
-        AguardarPagamento --> IdentificarQuitacao: Aluno quita débitos em atraso
-        IdentificarQuitacao --> DesbloqueioInstantaneo: Executa Baixa de Mensalidade
-        DesbloqueioInstantaneo --> [*]: Restabelecer [Usuario: ATIVO]
-    }
+    %% Estilização dos Nós de Início e Fim da UML
+    style Start fill:#000,stroke:#000,width:20px,height:20px
+    style EndDiario fill:#000,stroke:#fff,stroke-width:4px,width:20px,height:20px
+    style EndReativacao fill:#000,stroke:#fff,stroke-width:4px,width:20px,height:20px
+
 ```
 
 ## Detalhamento Textual
