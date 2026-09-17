@@ -99,7 +99,7 @@ Table access_logs {
   denial_reason varchar(255)
   accessed_at timestamp [not null]
 }
-
+```
 
 ---
 
