@@ -6,7 +6,7 @@ Use o menu abaixo para navegar pelas seções:
 
 * **[1 - Descrição do Projeto](./descrição-do-projeto)**
 * **[2 - Diagramas de Atividades](./diagramas-de-atividades)**
-* **[Arquitetura e Engenharia](./arquitetura-e-engenharia)**
+* **[3 - Arquitetura e Engenharia](./arquitetura-e-engenharia)**
 * **[Modelo do Banco de Dados](./modelo-do-banco-de-dados)**
 * **[Regras de Negócio](./regras-de-negócio)**
 * **[Requisitos do Sistema](./requisitos-do-sistema)**
