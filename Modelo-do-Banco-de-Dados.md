@@ -2,7 +2,7 @@ Esta página documenta a estrutura de dados necessária para suportar o gerencia
 
 ---
 ## Vídeo de Apresentação
->...
+>Em criação...
 ---
 
 ## Diagrama Entidade-Relacionamento (Conceitual)
