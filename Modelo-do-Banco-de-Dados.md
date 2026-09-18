@@ -37,7 +37,7 @@ Registra os planos e pacotes oferecidos pela arena para estruturar as assinatura
 | Campo | Tipo | Restrições | Descrição |
 | :--- | :--- | :--- | :--- |
 | `id` | BIGINT | PK, AUTO_INCREMENT | Identificador único do plano. |
-| `name` | VARCHAR(255) | NOT NULL | Nome comercial do plano. |
+| `name` | VARCHAR(255) | NOT NULL | Nome comercial do plano. ( "Mensal Arena Pass" ) |
 | `price` | DECIMAL(10,2) | NOT NULL | Valor mensal cobrado pelo plano. |
 | `description` | TEXT | NULLABLE | Descrição detalhada dos benefícios do plano. |
 | `created_at` | TIMESTAMP | NOT NULL | Data de cadastramento do plano. |
