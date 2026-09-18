@@ -145,13 +145,6 @@ Tabela que atende ao requisito de **Galeria de Imagens (Relação 1xN)**, permit
 * **Validação no Endpoint de Acesso (`CheckAccess`):** As tentativas de acesso consultam `users.status`. Caso bloqueado, a requisição é negada e persistida em `access_logs` com `granted = false` e `denial_reason = 'BLOQUEADO - Inadimplência'`.
 * **Reativação em Tempo Real:** Assim que a fatura é quitada na tabela `payments`, o campo `users.status` retorna para `'active'`, registrando liberações futuras em `access_logs` (`granted = true`).
 
-### 4. Uso de Inteligência Artificial
-* **Ferramentas Utilizadas:** Gemini.
-* **Finalidade:** Auxílio na estruturação das tabelas relacionais, validação dos tipos de dados de acordo com os estados dos diagramas UML e garantia de conformidade com os padrões de nomenclatura estipulados no projeto.
-* **Exemplos de Prompts e Resultados:**
-  * **Prompt:** *"Como modelar a estrutura da tabela pivot de vinculação entre alunos e professores mantendo a conformidade com as regras de nomenclatura N-N e integridade referencial?"*
-  * **Resultado:** A IA sugeriu a criação da tabela `student_teacher` com as FKs `student_id` e `teacher_id` apontando para `users.id`, utilizando uma constraint de unicidade composta para evitar duplicidade de vínculos.
-
 ---
 
 ## 2. Banco de dados – Atendimento Completo dos Requisitos
@@ -180,7 +173,7 @@ Representada pela tabela pivot `student_teacher`, permitindo a associação e de
 
 ---
 
-## 1. Tipos de Campos - Utilização em Tabelas e Colunas
+## 3. Tipos de Campos - Utilização em Tabelas e Colunas
 
 ### 1. Campos de entrada: text, email, password, date, file
 * `users.full_name` (`text` / VARCHAR)
@@ -202,3 +195,10 @@ Representada pela tabela pivot `student_teacher`, permitindo a associação e de
 * `payments.method` (`pix`, `credit_card`, `debit_card`)
 
 ---
+
+## 4. Uso de Inteligência Artificial
+* **Ferramentas Utilizadas:** Gemini.
+* **Finalidade:** Auxílio na estruturação das tabelas relacionais, validação dos tipos de dados de acordo com os estados dos diagramas UML e garantia de conformidade com os padrões de nomenclatura estipulados no projeto.
+* **Exemplos de Prompts e Resultados:**
+  * **Prompt:** *"Como modelar a estrutura da tabela pivot de vinculação entre alunos e professores mantendo a conformidade com as regras de nomenclatura N-N e integridade referencial?"*
+  * **Resultado:** A IA sugeriu a criação da tabela `student_teacher` com as FKs `student_id` e `teacher_id` apontando para `users.id`, utilizando uma constraint de unicidade composta para evitar duplicidade de vínculos.
