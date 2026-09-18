@@ -7,7 +7,7 @@ Esta página documenta a estrutura de dados necessária para suportar o gerencia
 
 ## Diagrama Entidade-Relacionamento (Conceitual)
 
-<img styles: width=100% height=auto alt="Diagrama Entidade-Relacionamento (DER)" src="https://github.com/user-attachments/assets/93f24e57-a43c-413d-bcf0-b0e8cef21fda" />
+<img styles: width=100% height=auto alt="Diagrama Entidade-Relacionamento (DER)(1)" src="https://github.com/user-attachments/assets/fecaf71c-1251-47b2-8cf0-866eaf3a2082" />
 
 ---
 
