@@ -66,7 +66,7 @@ Gerencia a vigência dos contratos dos alunos vinculados a um determinado plano.
 | `user_id` | BIGINT | FK (`users.id`), NOT NULL | Aluno titular do contrato. |
 | `plan_id` | BIGINT | FK (`plans.id`), NOT NULL | Plano contratado. |
 | `starts_at` | DATE | NOT NULL | Data de início da vigência da assinatura. |
-| `expires_at` | DATE | NOT NULL | Data limite de acesso validado (+30 dias após quitação). |
+| `expires_at` | DATE | NOT NULL | Data limite de acesso validado. |
 | `is_active` | BOOLEAN | DEFAULT TRUE | Indicador de contrato ativo/vigente. |
 | `created_at` | TIMESTAMP | NOT NULL | Data de criação da assinatura. |
 | `updated_at` | TIMESTAMP | NOT NULL | Data de atualização do status/expiração da assinatura. |
