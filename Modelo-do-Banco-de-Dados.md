@@ -53,7 +53,7 @@ Mapeia a relação **N x N** entre Alunos e Professores do sistema, garantindo a
 | `id` | BIGINT | PK, AUTO_INCREMENT | Identificador único da vinculação. |
 | `student_id` | BIGINT | FK (`users.id`), NOT NULL | Identificador do usuário com papel de aluno. |
 | `teacher_id` | BIGINT | FK (`users.id`), NOT NULL | Identificador do usuário com papel de professor responsável. |
-| `created_at` | TIMESTAMP | NOT NULL | Data e hora em que o vínculo foi established. |
+| `created_at` | TIMESTAMP | NOT NULL | Data e hora em que o vínculo foi estabelecido. |
 
 ---
 
