@@ -27,7 +27,7 @@ Armazena todos os atores do sistema (gestores, professores e alunos). O campo `s
 | `role` | VARCHAR(20) | NOT NULL | Papel no sistema: `'student'`, `'teacher'` ou `'manager'`. |
 | `status` | VARCHAR(20) | NOT NULL, DEFAULT `'active'` | Estado atual: `'active'`, `'blocked'` ou `'inactive'`. |
 | `created_at` | TIMESTAMP | NOT NULL | Data e hora de criação do registro. |
-| `updated_at` | TIMESTAMP | NOT NULL | Data e hora da última atualização (útil para auditoria de alterações de status). |
+| `updated_at` | TIMESTAMP | NOT NULL | Data e hora da última atualização. |
 
 ---
 
