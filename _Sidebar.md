@@ -1,10 +1,9 @@
 ### Navegação
 
-* [[Home]]
-* 1 - [[Descrição do Projeto]]
-* 2 - [[Diagramas de Atividades]]
-* 3 - [[Modelo do Banco de Dados]]
-* [[Arquitetura e Engenharia]]
-* [[Regras de Negócio]]
-* [[Requisitos do Sistema]]
-* [[Mantenedores]]
+* **[1 - Descrição do Projeto](./descrição-do-projeto)**
+* **[2 - Diagramas de Atividades](./diagramas-de-atividades)**
+* **[3 - Modelo do Banco de Dados](./modelo-do-banco-de-dados)**
+* **[Arquitetura e Engenharia](./arquitetura-e-engenharia)**
+* **[Regras de Negócio](./regras-de-negócio)**
+* **[Requisitos do Sistema](./requisitos-do-sistema)**
+* **[Mantenedores](./mantenedores)**
