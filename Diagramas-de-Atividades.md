@@ -11,9 +11,7 @@ https://www.youtube.com/watch?v=W_oJuANAcuE
 Esta atividade descreve a criação de perfis de acesso pelo Gestor da Arena, mapeando a diferenciação de fluxos entre Alunos e Professores, a obrigatoriedade da vinculação e a instanciação do contrato inicial.
 
 ### Diagrama UML
-```mermaid
 flowchart TD
-    %% Subgraphs como Raias UML (Partições)
     subgraph Gestor["Gestor da Arena"]
         Start([ ]) ---> SolicitarCadastro[Acessar módulo de cadastro]
         MergeFormulario{ }
@@ -26,8 +24,8 @@ flowchart TD
     end
 
     subgraph Sistema["API / Sistema Arena"]
-        ValidaFormulario{Perfil do Usuário?}
-        ChecarVinculoProf{Possui Professor Vinculado?}
+        ValidaFormulario{ }
+        ChecarVinculoProf{ }
         ExigirVinculo[Exibir erro de vínculo obrigatório]
         
         ProcessarProf[Persistir perfil Professor]
@@ -35,22 +33,21 @@ flowchart TD
         
         GerarPrimeiraFatura[Criar cobrança do 1º ciclo]
         FinalizarCadastro[Definir status inicial do Usuário]
+        MergeFinalizacao{ }
         
-        %% Fluxo de Controle e Decisões
         EnviarCadastro --> ValidaFormulario
-        ValidaFormulario -- "Professor" --> ProcessarProf
-        ValidaFormulario -- "Aluno" --> ChecarVinculoProf
         
-        ChecarVinculoProf -- "Não" --> ExigirVinculo
+        ValidaFormulario -- "[perfil = Professor]" --> ProcessarProf
+        ValidaFormulario -- "[perfil = Aluno]" --> ChecarVinculoProf
+        
+        ChecarVinculoProf -- "[sem vínculo / else]" --> ExigirVinculo
         ExigirVinculo --> MergeFormulario
         
-        ChecarVinculoProf -- "Sim" --> ProcessarAluno
+        ChecarVinculoProf -- "[possui vínculo com professor]" --> ProcessarAluno
         
-        %% Nó de Objeto UML (Wazlawick - Retângulo de Linha Contínua)
         ProcessarAluno --> ObjFaturaPendente[Fatura : PENDENTE]
         ObjFaturaPendente --> GerarPrimeiraFatura
         
-        MergeFinalizacao{ }
         ProcessarProf --> MergeFinalizacao
         GerarPrimeiraFatura --> MergeFinalizacao
         MergeFinalizacao --> FinalizarCadastro
@@ -66,7 +63,6 @@ flowchart TD
         SalvarRegistro --> EndNode
     end
 
-    %% Estilização UML (Fundo transparente para leitura perfeita no Dark Mode)
     style Start fill:#000,stroke:#fff
     style EndNode fill:#000,stroke:#fff,stroke-width:4px
     style ObjFaturaPendente stroke-width:2px
@@ -100,7 +96,6 @@ flowchart TD
         VarreduraVencimentos[Executar varredura diária]
         IdentificarVencimentos[Filtrar faturas com vencimento próximo]
         
-        %% Barra de Fork (Paralelismo UML)
         ForkBar["━━━━ FORK ━━━━"]
         DispararEmail[Disparar alerta via E-mail]
         DispararPush[Disparar alerta via App/WhatsApp]
@@ -119,27 +114,34 @@ flowchart TD
 
     subgraph Aluno["Aluno / Cliente"]
         ReceberAlerta[Receber alerta de fatura aberta]
-        EscolherPagamento{Meio de Pagamento?}
+        EscolherPagamento{ }
+        NotificarFalha[Receber notificação de pagamento não efetuado]
         
         JoinBar --> ReceberAlerta
         ReceberAlerta --> EscolherPagamento
+        NotificarFalha --> ReceberAlerta
     end
 
     subgraph Gateway["Gateway de Pagamento / Adquirente"]
         GerarPayloadPIX[Criar QR Code PIX]
         ProcessarTransacao[Autorizar transação de crédito]
         MergePagamento{ }
-        ConfirmarGateway[Processar liquidação financeira]
+        ConfirmarGateway{ }
+        ConfirmarSucesso[Processar liquidação financeira]
+        TratarFalha[Registrar recusa ou expiração]
         DispararWebhook[Disparar callback de pagamento]
         
-        EscolherPagamento -- "PIX" --> GerarPayloadPIX
-        EscolherPagamento -- "Cartão" --> ProcessarTransacao
+        EscolherPagamento -- "[opção = PIX]" --> GerarPayloadPIX
+        EscolherPagamento -- "[opção = Cartão de Crédito]" --> ProcessarTransacao
         
         GerarPayloadPIX --> MergePagamento
         ProcessarTransacao --> MergePagamento
         
         MergePagamento --> ConfirmarGateway
-        ConfirmarGateway --> DispararWebhook
+        ConfirmarGateway -- "[liquidação = Confirmada]" --> ConfirmarSucesso
+        ConfirmarGateway -- "[liquidação = Recusada / Expirada]" --> TratarFalha
+        
+        ConfirmarSucesso --> DispararWebhook
     end
 
     subgraph API["API / Sistema Arena"]
@@ -147,8 +149,8 @@ flowchart TD
         AtualizarFatura[Alterar estado da fatura]
         RenovarCiclo[Prorrogar acesso por +30 dias]
         
-        %% Nós de Objeto e Estados (Wazlawick)
         ObjFaturaPago[Fatura : PAGO]
+        ObjFaturaRecusada[Fatura : RECUSADA/EXPIRADA]
         ObjUsuarioAtivo[Usuario : ATIVO]
         EndNode([ ])
         
@@ -158,14 +160,17 @@ flowchart TD
         AtualizarFatura --> RenovarCiclo
         RenovarCiclo --> ObjUsuarioAtivo
         ObjUsuarioAtivo --> EndNode
+        
+        TratarFalha --> ObjFaturaRecusada
+        ObjFaturaRecusada --> NotificarFalha
     end
 
-    %% Estilização UML
     style Start fill:#000,stroke:#fff
     style EndNode fill:#000,stroke:#fff,stroke-width:4px
     style ForkBar fill:#000,color:#fff,stroke:#fff,font-weight:bold
     style JoinBar fill:#000,color:#fff,stroke:#fff,font-weight:bold
     style ObjFaturaPago stroke-width:2px
+    style ObjFaturaRecusada stroke-width:2px
     style ObjUsuarioAtivo stroke-width:2px
 
 ```
@@ -196,7 +201,7 @@ flowchart TD
     subgraph Cron["Processo Agendado / Cron"]
         Start([ ])
         ChecagemInadimplencia[Executar varredura na madrugada]
-        AvaliarDiasAtraso{Dias de Atraso / Faturas?}
+        AvaliarDiasAtraso{ }
         
         Start --> ChecagemInadimplencia
         ChecagemInadimplencia --> AvaliarDiasAtraso
@@ -213,38 +218,38 @@ flowchart TD
         NotificarBloqueio[Enviar aviso de suspensão ao aluno]
         BloquearCatraca[Negar requisições no endpoint CheckAccess]
         
-        AvaliarDiasAtraso -- "7 dias" --> Regua7Dias
-        AvaliarDiasAtraso -- "14 dias" --> Regua14Dias
-        AvaliarDiasAtraso -- "21 dias" --> Regua21Dias
-        AvaliarDiasAtraso -- "Sem ação hoje" --> MergeRegua
+        AvaliarDiasAtraso -- "[dias = 7]" --> Regua7Dias
+        AvaliarDiasAtraso -- "[dias = 14]" --> Regua14Dias
+        AvaliarDiasAtraso -- "[dias = 21]" --> Regua21Dias
+        AvaliarDiasAtraso -- "[else / sem ação hoje]" --> MergeRegua
         
         Regua7Dias --> MergeRegua
         Regua14Dias --> MergeRegua
         Regua21Dias --> MergeRegua
         MergeRegua --> EndDiario
         
-        AvaliarDiasAtraso -- ">= 30 dias ou >= 2 faturas" --> ObjUsuarioBloqueado[Usuario : BLOQUEADO]
+        AvaliarDiasAtraso -- "[dias >= 30 ou débitos >= 2]" --> ObjUsuarioBloqueado[Usuario : BLOQUEADO]
         ObjUsuarioBloqueado --> AplicarBloqueio
         AplicarBloqueio --> NotificarBloqueio
         NotificarBloqueio --> BloquearCatraca
     end
 
     subgraph Reativacao["Fluxo Assíncrono de Quitação"]
-        %% Nó de Aceitação de Evento (Accept Event Action)
         EventoPagamentoConfirmed>Evento: Pagamento Confirmado]
         DesbloqueioInstantaneo[Executar baixa automática da dívida]
+        RegistrarAuditoria[Registrar log de auditoria com data/hora do desbloqueio]
         RestabelecerStatus[Restaurar permissão de acesso]
         ObjUsuarioReativo[Usuario : ATIVO]
         EndReativacao([ ])
         
         BloquearCatraca -. "Aguardando evento" .-> EventoPagamentoConfirmed
         EventoPagamentoConfirmed --> DesbloqueioInstantaneo
-        DesbloqueioInstantaneo --> RestabelecerStatus
+        DesbloqueioInstantaneo --> RegistrarAuditoria
+        RegistrarAuditoria --> RestabelecerStatus
         RestabelecerStatus --> ObjUsuarioReativo
         ObjUsuarioReativo --> EndReativacao
     end
 
-    %% Estilização UML
     style Start fill:#000,stroke:#fff
     style EndDiario fill:#000,stroke:#fff,stroke-width:4px
     style EndReativacao fill:#000,stroke:#fff,stroke-width:4px
