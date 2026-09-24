@@ -92,25 +92,16 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 ### Diagrama UML
 
 ```mermaid
-flowchart TD
+flowchart LR
     subgraph Cron["Processo Agendado / Cron"]
-        Start([ ])
-        VarreduraVencimentos[Executar varredura diária]
-        IdentificarVencimentos[Filtrar faturas com vencimento próximo]
+        Start([ ]) --> VarreduraVencimentos[Executar varredura diária]
+        VarreduraVencimentos --> IdentificarVencimentos[Filtrar faturas com vencimento próximo]
         
-        ForkBar["━━━━ FORK ━━━━"]
-        DispararEmail[Disparar alerta via E-mail]
-        DispararPush[Disparar alerta via App/WhatsApp]
-        JoinBar["━━━━ JOIN ━━━━"]
+        IdentificarVencimentos --> ForkBar["━━━━ FORK ━━━━"]
+        ForkBar --> DispararEmail[Disparar alerta via E-mail]
+        ForkBar --> DispararPush[Disparar alerta via App/WhatsApp]
         
-        Start --> VarreduraVencimentos
-        VarreduraVencimentos --> IdentificarVencimentos
-        IdentificarVencimentos --> ForkBar
-        
-        ForkBar --> DispararEmail
-        ForkBar --> DispararPush
-        
-        DispararEmail --> JoinBar
+        DispararEmail --> JoinBar["━━━━ JOIN ━━━━"]
         DispararPush --> JoinBar
     end
 
@@ -138,8 +129,8 @@ flowchart TD
         
         GerarPayloadPIX --> MergePagamento
         ProcessarTransacao --> MergePagamento
-        
         MergePagamento --> ConfirmarGateway
+        
         ConfirmarGateway -- "[liquidação = Confirmada]" --> ConfirmarSucesso
         ConfirmarGateway -- "[liquidação = Recusada / Expirada]" --> TratarFalha
         
@@ -148,13 +139,13 @@ flowchart TD
 
     subgraph API["API / Sistema Arena"]
         ProcessarBaixa[Validar payload do Webhook]
+        ObjFaturaPago[Fatura : PAGO]
         AtualizarFatura[Alterar estado da fatura]
         RenovarCiclo[Prorrogar acesso por +30 dias]
-        
-        ObjFaturaPago[Fatura : PAGO]
-        ObjFaturaRecusada[Fatura : RECUSADA/EXPIRADA]
         ObjUsuarioAtivo[Usuario : ATIVO]
         EndNode([ ])
+        
+        ObjFaturaRecusada[Fatura : RECUSADA/EXPIRADA]
         
         DispararWebhook --> ProcessarBaixa
         ProcessarBaixa --> ObjFaturaPago
@@ -174,7 +165,6 @@ flowchart TD
     style ObjFaturaPago stroke-width:2px
     style ObjFaturaRecusada stroke-width:2px
     style ObjUsuarioAtivo stroke-width:2px
-
 ```
 
 ## Imagem Horizontal
