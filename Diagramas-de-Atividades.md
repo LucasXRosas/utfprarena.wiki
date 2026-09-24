@@ -70,9 +70,6 @@ flowchart TD
     style ObjUsuarioAtivo stroke-width:2px
 ```
 
-## Imagem Horizontal
-<img style="width: 100%; height: auto;" alt="Atividade 1" src="https://github.com/user-attachments/assets/5ef74b77-c8ed-4035-a4ab-6cc3e4bfa765" />
-
 ## Detalhamento Textual
 * Início: O Gestor da Arena acessa o módulo de cadastro de usuários.
 * Entrada de Dados: O Gestor preenche o formulário informando Nome, CPF, E-mail, Telefone e seleciona o perfil do usuário.
@@ -92,7 +89,7 @@ Esta atividade mapeia o faturamento periódico, a emissão de lembretes preventi
 ### Diagrama UML
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph Cron["Processo Agendado / Cron"]
         Start([ ]) --> VarreduraVencimentos[Executar varredura diária]
         VarreduraVencimentos --> IdentificarVencimentos[Filtrar faturas com vencimento próximo]
@@ -108,11 +105,9 @@ flowchart LR
     subgraph Aluno["Aluno / Cliente"]
         ReceberAlerta[Receber alerta de fatura aberta]
         EscolherPagamento{ }
-        NotificarFalha[Receber notificação de pagamento não efetuado]
         
         JoinBar --> ReceberAlerta
         ReceberAlerta --> EscolherPagamento
-        NotificarFalha --> ReceberAlerta
     end
 
     subgraph Gateway["Gateway de Pagamento / Adquirente"]
@@ -146,6 +141,7 @@ flowchart LR
         EndNode([ ])
         
         ObjFaturaRecusada[Fatura : RECUSADA/EXPIRADA]
+        NotificarFalha[Notificar aluno: pagamento não efetuado]
         
         DispararWebhook --> ProcessarBaixa
         ProcessarBaixa --> ObjFaturaPago
@@ -156,6 +152,7 @@ flowchart LR
         
         TratarFalha --> ObjFaturaRecusada
         ObjFaturaRecusada --> NotificarFalha
+        NotificarFalha -. "[tentar novamente]" .-> ReceberAlerta
     end
 
     style Start fill:#000,stroke:#fff
@@ -166,9 +163,6 @@ flowchart LR
     style ObjFaturaRecusada stroke-width:2px
     style ObjUsuarioAtivo stroke-width:2px
 ```
-
-## Imagem Horizontal
-<img style="width: 100%; height: auto;" alt="Atividade 2" src="https://github.com/user-attachments/assets/11ca5701-84f9-4513-949f-82a20fca39a7" />
 
 ## Detalhamento Textual
 * Monitoramento Continuado: Um job agendado executa diariamente a busca por faturas cujo vencimento expira em $X$ dias.
@@ -250,9 +244,6 @@ flowchart TD
     style EventoPagamentoConfirmed stroke-width:2px
 
 ```
-
-## Imagem Horizontal
-<img style="width: 100%; height: auto;" alt="Atividade 3" src="https://github.com/user-attachments/assets/f0f52e4d-634e-48e6-818d-1a3f19a00db1" />
 
 ## Detalhamento Textual
 
