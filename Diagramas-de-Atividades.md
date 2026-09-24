@@ -11,6 +11,7 @@ https://www.youtube.com/watch?v=W_oJuANAcuE
 Esta atividade descreve a criação de perfis de acesso pelo Gestor da Arena, mapeando a diferenciação de fluxos entre Alunos e Professores, a obrigatoriedade da vinculação e a instanciação do contrato inicial.
 
 ### Diagrama UML
+```mermaid
 flowchart TD
     subgraph Gestor["Gestor da Arena"]
         Start([ ]) ---> SolicitarCadastro[Acessar módulo de cadastro]
@@ -68,6 +69,7 @@ flowchart TD
     style ObjFaturaPendente stroke-width:2px
     style ObjUsuarioAtivo stroke-width:2px
 ```
+
 ## Imagem Horizontal
 <img style="width: 100%; height: auto;" alt="Atividade 1" src="https://github.com/user-attachments/assets/5ef74b77-c8ed-4035-a4ab-6cc3e4bfa765" />
 
