@@ -12,7 +12,7 @@ Desenvolvimento de um ecossistema de Back-End em PHP para o gerenciamento operac
 O objetivo principal deste projeto é desenvolver uma API de back-end robusta e escalável, utilizando o ecossistema **PHP**, capaz de centralizar e automatizar a gestão operacional e financeira de complexos esportivos de beach tennis. A plataforma atua de forma estratégica na jornada do aluno e na saúde financeira do negócio através dos seguintes objetivos específicos:
 
 * **Automação do Fluxo de Caixa:** Substituir processos manuais de cobrança por um ciclo automatizado de faturamento recorrente, garantindo previsibilidade financeira para a arena.
-* **Mitigação Ativa da Inadimplência:** Implementar um motor de regras estritas que monitora o status de pagamento em tempo real, aplicando restrições lógicas de acesso (bloqueio automático) assim que o teto de tolerância (2 meses de atraso) é atingido.
+* **Mitigação Ativa da Inadimplência:** Implementar um motor de regras estritas que monitora o status de pagamento em tempo real, aplicando restrições lógicas de acesso (bloqueio automático) assim que o teto de tolerância (1 mês de atraso) é atingido.
 * **Segurança e Rastreabilidade de Acessos:** Garantir a integridade dos dados e o controle de acesso ao ecossistema através de autenticação tradicional segura e arquitetura baseada em tokens (JWT), impedindo o uso da infraestrutura por usuários irregulares.
 * **Reativação Instantânea de Operações:** Eliminar o gargalo operacional do desbloqueio manual, restabelecendo as permissões e o status ativo do aluno de forma imediata assim que a pendência financeira mínima for liquidada.
 
@@ -39,7 +39,7 @@ No cenário real de gestão de complexos esportivos, foram mapeadas as seguintes
 ## Funcionalidades Principais (Módulos)
 * **Autenticação Segura:** Fluxo tradicional de cadastro e login com criptografia e tokens de sessão.
 * **Gestão de Mensalidades:** Geração de faturas mensais e controle do fluxo de caixa dos alunos.
-* **Bloqueio Automatizado:** Motor de regras que restringe o acesso de alunos com mais de 2 meses de mensalidades em atraso.
+* **Bloqueio Automatizado:** Motor de regras que restringe o acesso de alunos com mais de 1 mês de mensalidades em atraso.
 
 ## Fora de Escopo
 Para garantir a entrega do projeto dentro do prazo letivo da universidade, as seguintes funcionalidades foram explicitamente definidas como **fora de escopo** do back-end:
