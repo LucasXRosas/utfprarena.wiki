@@ -11,7 +11,7 @@ Os requisitos funcionais descrevem as ações que o sistema deve ser capaz de ex
 * **RF003 - Restrição de Acesso por Perfil:** Garantir que as funcionalidades do sistema sejam liberadas de acordo com o perfil do usuário, divididos em:
 	* **Cliente:** Visualizar horários, realizar agendamentos e efetuar pagamentos.
 	* **Professor:** Gerenciar suas turmas e visualizar os clientes vinculados às suas aulas.
-	* **Gestor da Arena:** Controlar o funcionamento das quadras, visualizar relatórios financeiros da cobrança autônoma e gerenciar o cadastro de professores.
+	* **Gestor da Arena:** Visualizar relatórios financeiros da cobrança autônoma e gerenciar o cadastro de professores.
 * **RF004 - Vínculo de Aluno e Professor:**  Permitir a associação de um cliente a um professor específico no momento da contratação de aulas ou planos de treinamento. 
 
 ### Módulo Financeiro
@@ -20,7 +20,7 @@ Os requisitos funcionais descrevem as ações que o sistema deve ser capaz de ex
 * **RF007 - Histórico Financeiro Individual:** Disponibilizar ao aluno a consulta detalhada de suas parcelas e faturas com os respectivos status de pagamento.
 
 ### Módulo de Controle de Acesso
-* **RF008 - Verificação Automática de Acesso:** Validar o status cadastral e financeiro (Ativo/Bloqueado) de forma automatizada tanto nas barreiras de controle de ingresso físico na arena quanto nas tentativas de reservas de quadras.
+* **RF008 - Verificação Automática de Acesso:** Validar o status cadastral e financeiro (Ativo/Bloqueado) de forma automatizada tanto nas barreiras de controle de ingresso físico na arena.
 * **RF009 - Bloqueio Automatizado por Inadimplência:** Alterar o status do aluno para 'BLOQUEADO' caso as regras financeiras de corte sejam estouradas.
 * **RF010 - Reativação Automática de Cadastro:**  Restabelecer o status do aluno para 'ATIVO' 
 imediatamente após a regularização das pendências totais.
