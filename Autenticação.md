@@ -324,3 +324,36 @@ Esta PR implementa o módulo completo de Autenticação, Autorização e Seguran
 3. **Auditoria e Monitoramento de Login em Tempo Real:**
    - Atualização automática de `last_login_at` no banco a cada login bem-sucedido.
 
+---
+
+## 8. Uso de Inteligência Artificial
+
+Esta seção documenta de forma transparente o uso de ferramentas de Inteligência Artificial Generativa (IA) como copiloto no processo de concepção, arquitetura, codificação e documentação deste módulo de Autenticação e Controle de Acesso.
+
+### 8.1 Ferramentas Utilizadas
+* **Gemini (Google):** Utilizado para refinamento arquitetural, modelagem de regras de negócio complexas, geração de casos de teste automatizados e revisão da fundamentação teórica.
+* **Antigravity-IDE (Google):** Utilizados diretamente na IDE para autocompletar trechos de código e acelerar a escrita dos Middlewares e Controllers da aplicação.
+
+### 8.2 Finalidade do Uso de IA
+As IAs foram integradas ao ciclo de desenvolvimento com os seguintes objetivos:
+* **Validação Arquitetural:** Garantir que o padrão *Chain of Responsibility* fosse implementado de forma idiomática na camada de Middlewares do PHP.
+* **Modelagem da Regra de Inadimplência:** Auxiliar no design lógico da "catraca virtual" (mecanismo que bloqueia o usuário caso ele possua 2 ou mais faturas vencidas).
+* **Pesquisa e Levantamento Bibliográfico:** Mapeamento de autores clássicos da computação e segurança (como Stallings, Tanenbaum e Kurose) para fundamentar teoricamente os conceitos de AuthN e AuthZ.
+* **Escrita de Testes:** Acelerar a criação de dados fictícios (*Mocks*) e cenários de testes de integração com o PHPUnit.
+
+### 8.3 Exemplos de Prompts e Resultados Obtidos
+
+#### Exemplo 1: Modelagem do Middleware de Bloqueio por Inadimplência
+* **Prompt Enviado:**
+  > *"Atue como um arquiteto de software sênior especialista em PHP. Preciso criar um middleware para o sistema UTFPR Arena (gerenciamento de Beach Tennis). O sistema usa RBAC e sessões. Se o usuário estiver logado com a role 'student', preciso que o middleware verifique no banco se ele tem 2 ou mais faturas vencidas. Se tiver, altere o status dele na sessão para 'blocked' e bloqueie o acesso a qualquer rota interna, permitindo apenas que ele veja o dashboard com o aviso de pagamento. Como posso estruturar essa lógica de interceptação respeitando o princípio DRY?"*
+* **Resultado Obtido:**
+  A IA gerou a estrutura conceitual do `InadimplenciaMiddleware`, sugerindo a verificação logo após o middleware de autenticação global. O código sugerido pela IA isolou a consulta de faturas em um serviço específico (`FaturamentoService::possuiInadimplenciaCritica($userId)`), o que evitou poluir o middleware com consultas SQL diretas e garantiu uma separação clara de responsabilidades.
+
+#### Exemplo 2: Engenharia Reversa para Levantamento Bibliográfico Acadêmico
+* **Prompt Enviado:**
+  > *"Preciso documentar academicamente a diferença entre Autenticação (AuthN) e Autorização (AuthZ). Quais são os livros clássicos de redes ou segurança da informação em português que explicam de forma clara essa separação? Formate no padrão ABNT com foco em controle de acesso ou segurança."*
+* **Resultado Obtido:**
+  A IA forneceu as referências estruturadas de William Stallings (*Criptografia e Segurança de Redes*) e Andrew S. Tanenbaum (*Redes de Computadores*), indicando exatamente quais capítulos e seções tratavam de autenticidade, políticas de autorização e o conceito de controle de acesso baseado em papéis (RBAC). Isso ajudou a consolidar a seção 2 do documento com rigor acadêmico.
+
+
+
