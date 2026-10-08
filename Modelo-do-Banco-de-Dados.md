@@ -7,7 +7,8 @@ https://www.youtube.com/watch?v=ThzJdg1sogE
 
 ## Diagrama Entidade-Relacionamento (Conceitual)
 
-<img styles: width=100% height=auto alt="Diagrama Entidade-Relacionamento (DER)(1)" src="https://github.com/user-attachments/assets/fecaf71c-1251-47b2-8cf0-866eaf3a2082" />
+<img styles: width=100% height=auto alt="Diagrama Entidade-Relacionamento (DER)" src="https://github.com/user-attachments/assets/ff436b64-eaaa-4f8f-b1a3-01331f574c58" />
+
 
 ---
 
