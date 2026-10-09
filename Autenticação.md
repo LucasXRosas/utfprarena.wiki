@@ -228,7 +228,7 @@ CREATE TABLE users (
 
 A suíte cobre 100% dos requisitos exigidos na rubrica:
 
-### 6.1 Testes de Aceitação (`tests/Acceptance/Auth/AuthCest.php`)
+### 5.1 Testes de Aceitação (`tests/Acceptance/Auth/AuthCest.php`)
 Executados via Codeception com Selenium WebDriver (`./run test:browser`):
 - `tentativaDeAcessoAreaRestritaSemAutenticacao`: Acessa `/dashboard` deslogado e valida que foi redirecionado para `/login` com a mensagem flash correta.
 - `tentativaDeAutenticacaoComDadosIncorretos`: Preenche e-mail e senha inválidos e valida permanência em `/login` com aviso de erro.
