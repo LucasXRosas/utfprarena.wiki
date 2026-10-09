@@ -97,7 +97,7 @@ O sistema adota o padrão **RBAC (Role-Based Access Control)** com três níveis
 
 ## 3. Demonstração do Banco de Dados
 
-### 4.1 Modelagem e Estrutura do Banco (`database/schema.sql`)
+### 3.1 Modelagem e Estrutura do Banco (`database/schema.sql`)
 ```sql
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
