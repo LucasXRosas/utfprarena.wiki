@@ -262,8 +262,6 @@ Executados via PHPUnit (`./run test tests/Unit`):
 
 ## 6. Diretrizes de Pull Request (PR)
 
-Para garantir nota máxima no item 7 da rubrica:
-
 ### 6.1 Título da PR
 ```text
 feat(auth): implementar autenticação, controle de papéis (RBAC), segurança e testes automatizados
