@@ -7,7 +7,7 @@ Esta página aborda cada item da tabela de avaliação da rubrica, seus fundamen
 
 ---
 
-## 1. Apresentação da Funcionalidade
+## 1. Funcionalidades
 
 ### 1.1 Propósito da Funcionalidade e sua Importância no Sistema
 - **Contexto de Negócio:** O sistema **UTFPR Arena** gerencia complexos esportivos de *Beach Tennis*. Em um modelo de negócio de mensalistas, o maior risco financeiro é a inadimplência continuada (atletas utilizando as instalações sem pagar).
@@ -74,7 +74,7 @@ O sistema adota o padrão **RBAC (Role-Based Access Control)** com três níveis
   > *Padrões Comportamentais: Chain of Responsibility (Cadeia de Responsabilidades).*  
   > *(Ou alternativamente: FOWLER, Martin. Padrões de Arquitetura de Aplicações Corporativas. Bookman, 2006 — Intercepting Filter).*
 
-### 2.6 Apresentar Outros Tipos de Autenticação além de E-mail e Senha
+### 2.6 Outros Tipos de Autenticação além de E-mail e Senha
 1. **Autenticação Federada / SSO (Single Sign-On):** Utilização de provedores de identidade externos com protocolos OAuth 2.0 e OpenID Connect (ex: "Entrar com Google", "Entrar com Microsoft"). O sistema não conhece a senha do usuário.
 2. **Passwordless (Magic Links e OTP via E-mail/SMS/WhatsApp):** O usuário informa seu identificador e recebe um link de acesso ou código numérico de uso único (*One-Time Password*) com expiração de poucos minutos.
 3. **Biometria e WebAuthn / FIDO2 (Passkeys):** Autenticação sem senha baseada em criptografia de chave pública através do leitor de impressão digital, reconhecimento facial (TouchID/FaceID) ou chaves físicas de hardware (YubiKey).
@@ -225,8 +225,6 @@ CREATE TABLE users (
 ---
 
 ## 5. Testes Automatizados
-
-A suíte cobre 100% dos requisitos exigidos na rubrica:
 
 ### 5.1 Testes de Aceitação (`tests/Acceptance/Auth/AuthCest.php`)
 Executados via Codeception com Selenium WebDriver (`./run test:browser`):
