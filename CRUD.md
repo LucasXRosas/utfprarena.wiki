@@ -144,62 +144,7 @@ Os seguintes comandos são documentados no projeto:
 ./run test tests/Integration/Access
 ```
 
-## 7. Demonstração Manual Sugerida
-Para apresentar a entrega, recomenda-se seguir esta ordem:
-
-Abrir o painel administrativo e a área de gerenciamento de usuários.
-
-Tentar cadastrar um usuário com dados inválidos e observar a validação.
-
-Cadastrar um usuário com dados válidos.
-
-Editar o usuário com dados inválidos e verificar a resposta.
-
-Editar o usuário com dados válidos e confirmar a alteração.
-
-Mostrar a listagem e os detalhes de um registro.
-
-Remover um usuário de teste, sem excluir a conta administrativa.
-
-Navegar entre as páginas da listagem, garantindo que existam registros suficientes.
-
-Demonstrar o comportamento das rotas protegidas sem autenticação.
-
-Executar os testes automatizados e apresentar os resultados reais.
-
-## 8. Pull Request
-A entrega foi associada ao Pull Request:
-
-PR #7: [feat: construção do crud](https://github.com/LucasXRosas/utfprarena/pull/7)
-
-Branch de origem: feature/crud
-
-Branch de destino: main
-
-O registro do Pull Request indica que ele foi integrado à branch main e apresenta seis verificações aprovadas. Para relatar quais verificações foram executadas, consulte a aba Checks do próprio Pull Request.
-
-## 9. Critérios para a Apresentação
-Durante a apresentação, demonstrar e explicar:
-
-O objetivo da funcionalidade;
-
-A arquitetura e os arquivos envolvidos;
-
-O comportamento do CRUD em cenários válidos e inválidos;
-
-A validação de dados e as mensagens de retorno;
-
-A persistência dos registros;
-
-A paginação;
-
-As rotas e o controle de acesso;
-
-Os testes existentes e seus resultados reais;
-
-O Pull Request e os checks registrados.
-
-## 10. Referências Bibliográficas
+## 7. Referências Bibliográficas
 FOWLER, Martin; RICE, Dave; FOEMMEL, Matthew; HIEATT, Edward; MEE, Robert; STAFFORD, Randy. Patterns of Enterprise Application Architecture. Boston: Addison-Wesley, 2002.
 
 HUMBLE, Jez; FARLEY, David. Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation. Boston: Addison-Wesley, 2010.
