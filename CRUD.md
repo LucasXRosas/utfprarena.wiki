@@ -4,9 +4,7 @@ Esta página aborda sobre a entrega 4.2 CRUD
 https://github.com/LucasXRosas/utfprarena/pull/7
 
 # Link do Vídeo
-> em criação...
-
-# Entrega: Implementação do CRUD de Usuários — UTFPR Arena
+https://www.youtube.com/watch?v=OrI7A7YWoTY
 
 ## 1. Visão Geral
 
