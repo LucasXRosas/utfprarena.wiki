@@ -142,6 +142,7 @@ Os seguintes comandos são documentados no projeto:
 
 # Executar testes de integração de acesso
 ./run test tests/Integration/Access
+```
 
 ## 7. Demonstração Manual Sugerida
 Para apresentar a entrega, recomenda-se seguir esta ordem:
