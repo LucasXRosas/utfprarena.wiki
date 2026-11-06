@@ -103,20 +103,18 @@ Todo o conteúdo gerado foi revisado pela equipe e validado executando a suíte 
 ### 3.3 Exemplos de prompts e resultados
 
 **Prompt 1: implementação da entrega**
-> *"Esse é um projeto acadêmico de gerenciamento de arena! Nossa próxima entrega consiste em Imagens/Arquivos (1xN) e essa imagem contém todos os requisitos dessa entrega, preciso que implemente todos esses requisitos sobre imagens e arquivos (1xN) no projeto, nós tivemos algumas ideias, como aba de perfil, aba de documentos das arenas, aba de upload de posts da arena e coisas assim, faça alguma ideia desse tipo seguindo os requisitos da imagem! Após alterações e implementações, no arquivo roteiro.md, crie um roteiro extenso para gravarmos nosso vídeo apresentação contendo todas as alterações/adições em cada arquivo criado/alterado!"* (junto com a imagem da rubrica)
-
+> *"Esse é um projeto acadêmico de gerenciamento de arena. Nossa próxima entrega consiste em Imagens/Arquivos (1xN) e essa imagem contém todos os requisitos dessa entrega, preciso que implemente todos esses requisitos sobre imagens e arquivos (1xN) no projeto, nós tivemos algumas ideias, como aba de perfil, aba de documentos das arenas, aba de upload de posts da arena e coisas assim, faça alguma ideia desse tipo seguindo os requisitos da imagem.
 **Resultado:** a IA propôs e implementou a **galeria de fotos das quadras** (1xN) e a **foto de perfil**, com:
 - validação de upload em 8 etapas (`ImageValidator`);
 - serviços `FileStorage`, `CourtGallery` e `ProfileAvatar`;
 - tabela `court_images` com `ON DELETE CASCADE`;
 - telas para administrador e aluno;
 - testes de aceitação, unitários e de acesso;
-- um roteiro de vídeo organizado pelos itens da rubrica, com a lista de todos os arquivos criados e alterados.
 
 ---
 
 **Prompt 2: correção de falhas no CI**
-> *"agora estou com docker rodando. O que houve:"* (seguido do log do GitHub Actions com 1 erro e 1 falha em `CourtGalleryCest`)
+> *"O que houve:"* (seguido do log do GitHub Actions com 1 erro e 1 falha em `CourtGalleryCest`)
 
 **Resultado:** a IA reproduziu as falhas no Docker local e identificou que as duas estavam **no teste**, não no sistema:
 1. **Clique interceptado:** o botão "Ver galeria" ficava fora da área clicável do Chrome headless. O teste passou a seguir o link do botão.
@@ -125,11 +123,6 @@ Todo o conteúdo gerado foi revisado pela equipe e validado executando a suíte 
 Depois da correção, a suíte inteira passou.
 
 ---
-
-**Prompt 3: página da Wiki**
-> *"No arquivo wiki.md crie uma página na wiki em md, faça o que estiver na imagem de acordo com o que fizemos para a entrega na branch feature/imagens-arquivos"* (junto com a imagem dos requisitos da Wiki)
-
-**Resultado:** esta página, organizada pelos itens exigidos: apresentação da funcionalidade, informações da entrega com link para o PR e uso de IA.
 
 ### 3.4 Observações sobre o uso
 
