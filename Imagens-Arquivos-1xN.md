@@ -1,11 +1,11 @@
 # Entrega — Imagens e Arquivos (Relação 1xN)
 
+| | |
 |---|---|
 | **Vídeo Entrega**| > em criação... |
 | **Pull Request** | https://github.com/LucasXRosas/utfprarena/pull/8 |
 | **Branch** | `feature/imagens-arquivos` |
 | **Funcionalidades** | Galeria de fotos das quadras (1xN) · Foto de perfil (avatar) |
-|---|---|
 
 ---
 
