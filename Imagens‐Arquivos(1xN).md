@@ -1,6 +1,7 @@
 # Entrega — Imagens e Arquivos (Relação 1xN)
 
 | | |
+|---|---|
 | **Vídeo Entrega| **** |
 | **Pull Request** | **** |
 | **Branch** | `feature/imagens-arquivos` |
