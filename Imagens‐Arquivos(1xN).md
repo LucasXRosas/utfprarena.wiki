@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Vídeo Entrega| **** |
+| **Vídeo Entrega**| **** |
 | **Pull Request** | **** |
 | **Branch** | `feature/imagens-arquivos` |
 | **Funcionalidades** | Galeria de fotos das quadras (1xN) · Foto de perfil (avatar) |
