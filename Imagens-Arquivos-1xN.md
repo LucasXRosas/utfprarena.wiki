@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Vídeo Entrega**| **** |
-| **Pull Request** | **** |
+| **Pull Request** | https://github.com/LucasXRosas/utfprarena/pull/8 |
 | **Branch** | `feature/imagens-arquivos` |
 | **Funcionalidades** | Galeria de fotos das quadras (1xN) · Foto de perfil (avatar) |
 
@@ -77,9 +77,7 @@ Acesse `http://localhost:8000`:
 
 ### 2.2 Link para o Pull Request
 
-**[Pull Request — Imagens/Arquivos (1xN)](https://github.com/LucasXRosas/utfprarena/pulls)**
-
-> Substituir pelo link direto do PR (`https://github.com/LucasXRosas/utfprarena/pull/<número>`) assim que ele for aberto.
+**[Pull Request — Imagens/Arquivos (1xN)](https://github.com/LucasXRosas/utfprarena/pull/8)**
 
 ---
 
