@@ -1,6 +1,5 @@
 # Entrega — Imagens e Arquivos (Relação 1xN)
 
-| | |
 |---|---|
 | **Vídeo Entrega**| > em criação... |
 | **Pull Request** | https://github.com/LucasXRosas/utfprarena/pull/8 |
