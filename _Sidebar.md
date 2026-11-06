@@ -5,6 +5,7 @@
 * **[3 - Modelo do Banco de Dados](./modelo-do-banco-de-dados)**
 * **[4.1 - Autenticação](./autenticação)**
 * **[4.2 - CRUD](./crud)**
+* **[4.3 - Imagens e Arquivos (1xN)](./imagens-arquivos-1xN)**
 * **[Arquitetura e Engenharia](./arquitetura-e-engenharia)**
 * **[Regras de Negócio](./regras-de-negócio)**
 * **[Requisitos do Sistema](./requisitos-do-sistema)**
