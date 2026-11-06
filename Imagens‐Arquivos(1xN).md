@@ -1,8 +1,8 @@
 # Entrega — Imagens e Arquivos (Relação 1xN)
 
 | | |
-|---|---|
-| **Pull Request** | 🔗 **[LINK DO PR — substituir](https://github.com/LucasXRosas/utfprarena/pulls)** |
+| **Vídeo Entrega| **** |
+| **Pull Request** | **** |
 | **Branch** | `feature/imagens-arquivos` |
 | **Funcionalidades** | Galeria de fotos das quadras (1xN) · Foto de perfil (avatar) |
 
@@ -14,12 +14,12 @@
 
 O **UTFPR Arena** gerencia uma arena de Beach Tennis: alunos, mensalidades, controle de acesso e quadras. Até a entrega anterior, todas as informações do sistema eram texto. Nesta entrega o sistema passou a trabalhar com **imagens**, em duas funcionalidades:
 
-**🏖️ Galeria de fotos das quadras (relação 1xN)**
+**Galeria de fotos das quadras (relação 1xN)**
 Cada quadra da arena possui uma galeria com **várias fotos**: uma quadra (`courts`) para N imagens (`court_images`).
 - O **administrador** cadastra quadras, envia fotos com legenda, vê os detalhes de cada arquivo (nome original, tipo, tamanho, local no servidor) e remove fotos ou a quadra inteira.
 - O **aluno** vê, na Área do Aluno, a foto de capa de cada quadra e abre a galeria completa em modo somente leitura.
 
-**👤 Foto de perfil (avatar)**
+**Foto de perfil (avatar)**
 Na nova aba **"Meu Perfil"**, qualquer usuário logado envia, troca ou remove a própria foto. Ela aparece na barra de navegação, na credencial da Área do Aluno e na ficha do atleta vista pelo administrador.
 
 ### 1.2 Importância no sistema
@@ -76,7 +76,7 @@ Acesse `http://localhost:8000`:
 
 ### 2.2 Link para o Pull Request
 
-🔗 **[Pull Request — Imagens/Arquivos (1xN)](https://github.com/LucasXRosas/utfprarena/pulls)**
+**[Pull Request — Imagens/Arquivos (1xN)](https://github.com/LucasXRosas/utfprarena/pulls)**
 
 > Substituir pelo link direto do PR (`https://github.com/LucasXRosas/utfprarena/pull/<número>`) assim que ele for aberto.
 
