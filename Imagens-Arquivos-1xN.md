@@ -1,4 +1,4 @@
-Esta página aborda sobre a entrega 4.2 CRUD
+Esta página aborda sobre a entrega 4.3-Imagens Arquivos (1xN)
 
 # Entrega — Imagens e Arquivos (Relação 1xN)
 
