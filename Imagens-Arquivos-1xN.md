@@ -1,5 +1,7 @@
 # Entrega — Imagens e Arquivos (Relação 1xN)
 
+Esta página aborda sobre a entrega 4.2 CRUD
+
 | | |
 |---|---|
 | **Vídeo Entrega**| > em criação... |
