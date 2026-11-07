@@ -101,7 +101,8 @@ Todo o conteúdo gerado foi revisado pela equipe e validado executando a suíte 
 ### 3.3 Exemplos de prompts e resultados
 
 **Prompt 1: implementação da entrega**
-> *"Esse é um projeto acadêmico de gerenciamento de arena. Nossa próxima entrega consiste em Imagens/Arquivos (1xN) e essa imagem contém todos os requisitos dessa entrega, preciso que implemente todos esses requisitos sobre imagens e arquivos (1xN) no projeto, nós tivemos algumas ideias, como aba de perfil, aba de documentos das arenas, aba de upload de posts da arena e coisas assim, faça alguma ideia desse tipo seguindo os requisitos da imagem.
+> *"Esse é um projeto acadêmico de gerenciamento de arena. Nossa próxima entrega consiste em Imagens/Arquivos (1xN) e essa imagem contém todos os requisitos dessa entrega, preciso que implemente todos esses requisitos sobre imagens e arquivos (1xN) no projeto, nós tivemos algumas ideias, como aba de perfil, aba de documentos das arenas, aba de upload de posts da arena e coisas assim, faça alguma ideia desse tipo seguindo os requisitos da imagem".
+
 **Resultado:** a IA propôs e implementou a **galeria de fotos das quadras** (1xN) e a **foto de perfil**, com:
 - validação de upload em 8 etapas (`ImageValidator`);
 - serviços `FileStorage`, `CourtGallery` e `ProfileAvatar`;
