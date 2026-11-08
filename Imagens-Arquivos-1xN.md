@@ -4,7 +4,7 @@ Esta página aborda sobre a entrega 4.3-Imagens Arquivos (1xN)
 
 | | |
 |---|---|
-| **Vídeo Entrega**| > em criação... |
+| **Vídeo Entrega**| https://www.youtube.com/watch?v=fk-D6sj_h7s |
 | **Pull Request** | https://github.com/LucasXRosas/utfprarena/pull/8 |
 | **Branch** | `feature/imagens-arquivos` |
 | **Funcionalidades** | Galeria de fotos das quadras (1xN) · Foto de perfil (avatar) |
