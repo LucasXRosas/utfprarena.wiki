@@ -182,3 +182,61 @@ Acesse **http://localhost:8000**.
 
 - *Prompt:* "Crie uma nova branch e nela implemente os requisitos da imagem (relação NxN com demonstração de registro, remoção, visualização, remoção com dependências e Ajax, conceitos, código e testes) e um roteiro.md explicando cada alteração para a gravação do vídeo."
 - *Resultado:* branch `feature/turmas-nxn` com as turmas e a tabela pivô `class_enrollments`, matrícula e remoção via Ajax, testes de aceitação, unitários, de controller e de acesso, e o arquivo `roteiro.md` com o roteiro do vídeo.
+
+## Referências bibliográficas
+
+Todas as referências usadas no roteiro, reunidas num só lugar. Elas aparecem em três formatos:
+- **Parte 1:** por conceito, na ordem da rubrica, com livro e capítulo. É o que deve ser mostrado ou citado no vídeo.
+- **Parte 2:** lista completa dos livros em formato ABNT, em ordem alfabética.
+- **Parte 3:** fontes complementares que não são livros (artigo e normas técnicas).
+
+### Parte 1 — Referência de livro de cada conceito (rubrica 1.5)
+
+| # | Conceito da rubrica | Livro (autor, edição, ano) | Capítulo |
+|---|---|---|---|
+| 1 | Definição conceitual de NxN | *Sistemas de Banco de Dados* — Elmasri e Navathe, 7. ed., Pearson, 2018 | **Cap. 3** "Modelagem de dados usando o modelo Entidade-Relacionamento (ER)", seção 3.4 (razão de cardinalidade M:N) · **Cap. 9** "Projeto de banco de dados relacional por mapeamento ER e EER para relacional", seção 9.1, passo 5 (mapeamento de relacionamentos binários M:N) |
+| 1 | *(complementar)* | *Projeto de Banco de Dados* — Heuser, 6. ed., Bookman, 2009 | **Cap. 5** "Transformações entre modelos" (relacionamento n:n vira tabela) |
+| 2 | `index unique: true` | *Sistemas de Banco de Dados* — Elmasri e Navathe, 7. ed., Pearson, 2018 | **Cap. 5** "O modelo de dados relacional e as restrições em bancos de dados relacionais", seção 5.2 (restrições de chave) · **Cap. 17** "Estruturas de indexação para arquivos e projeto físico de banco de dados", seção 17.4 (índices em chaves múltiplas) |
+| 2 | *(complementar)* | *Sistema de Banco de Dados* — Silberschatz, Korth e Sudarshan, 7. ed., GEN LTC, 2020 | **Cap. 14** "Indexação" |
+| 3 | Definição de Ajax | *JavaScript: O Guia Definitivo* — Flanagan, 6. ed., Bookman, 2013 | **Cap. 18** "HTTP com scripts" (introdução e seção 18.1 "Usando XMLHttpRequest") |
+| 4 | Requisição síncrona × assíncrona | *JavaScript: O Guia Definitivo* — Flanagan, 6. ed., Bookman, 2013 | **Cap. 18** "HTTP com scripts", seção 18.1.2, subseção "Respostas síncronas" |
+| 4 | *(complementar)* | *JavaScript: O Guia Definitivo* — Flanagan, 7. ed., Bookman, 2022 | **Cap. 13** "JavaScript assíncrono", seção 13.1 |
+| 5 | Definição e estrutura do JSON | *O Melhor do JavaScript* — Crockford, Alta Books, 2008 | **Apêndice E** "JSON" |
+| 5 | *(complementar)* | *JavaScript: O Guia Definitivo* — Flanagan, 7. ed., Bookman, 2022 | **Cap. 11** "A biblioteca-padrão de JavaScript", seção 11.6 "Serialização e análise de JSON" |
+| 6 | Estados da requisição (readyState) | *JavaScript: O Guia Definitivo* — Flanagan, 6. ed., Bookman, 2013 | **Cap. 18** "HTTP com scripts", seção 18.1.2 "Recuperando a resposta" (tabela 18-1, valores de `readyState`) |
+| 7 | Async, Promise e await | *JavaScript: O Guia Definitivo* — Flanagan, 7. ed., Bookman, 2022 | **Cap. 13** "JavaScript assíncrono", seções 13.2 "Promessas" e 13.3 "async e await" |
+| — | Framework: BelongsToMany / Active Record (Seção 3.2) | *Padrões de Arquitetura de Aplicações Corporativas* — Fowler, Bookman, 2006 | **Cap. 10** "Padrões de arquitetura de fontes de dados" (Active Record) · **Cap. 12** "Padrões estruturais objeto-relacionais" (Association Table Mapping) |
+
+### Parte 2 — Livros (ABNT, ordem alfabética)
+
+1. CROCKFORD, Douglas. **O melhor do JavaScript**. Rio de Janeiro: Alta Books, 2008.
+   - Apêndice E – JSON. → *Conceito 5.*
+
+2. ELMASRI, Ramez; NAVATHE, Shamkant B. **Sistemas de banco de dados**. 7. ed. São Paulo: Pearson Education do Brasil, 2018.
+   - Cap. 3 – Modelagem de dados usando o modelo Entidade-Relacionamento (ER). → *Conceito 1.*
+   - Cap. 5 – O modelo de dados relacional e as restrições em bancos de dados relacionais. → *Conceito 2.*
+   - Cap. 9 – Projeto de banco de dados relacional por mapeamento ER e EER para relacional. → *Conceito 1.*
+   - Cap. 17 – Estruturas de indexação para arquivos e projeto físico de banco de dados. → *Conceito 2.*
+
+3. FLANAGAN, David. **JavaScript: o guia definitivo**. 6. ed. Porto Alegre: Bookman, 2013.
+   - Cap. 18 – HTTP com scripts. → *Conceitos 3, 4 e 6.*
+
+4. FLANAGAN, David. **JavaScript: o guia definitivo**. 7. ed. Porto Alegre: Bookman, 2022.
+   - Cap. 11 – A biblioteca-padrão de JavaScript (seção 11.6). → *Conceito 5 (complementar).*
+   - Cap. 13 – JavaScript assíncrono. → *Conceito 7 e conceito 4 (complementar).*
+
+5. FOWLER, Martin. **Padrões de arquitetura de aplicações corporativas**. Porto Alegre: Bookman, 2006.
+   - Cap. 10 – Padrões de arquitetura de fontes de dados. Cap. 12 – Padrões estruturais objeto-relacionais. → *Seção 3.2, Framework.*
+
+6. HEUSER, Carlos Alberto. **Projeto de banco de dados**. 6. ed. Porto Alegre: Bookman, 2009. (Série Livros Didáticos Informática UFRGS, v. 4).
+   - Cap. 5 – Transformações entre modelos. → *Conceito 1 (complementar).*
+
+7. SILBERSCHATZ, Abraham; KORTH, Henry F.; SUDARSHAN, S. **Sistema de banco de dados**. 7. ed. Rio de Janeiro: GEN LTC, 2020.
+   - Cap. 14 – Indexação. → *Conceito 2 (complementar).*
+
+### Parte 3 — Fontes complementares (não são livros)
+
+8. GARRETT, Jesse James. **Ajax: a new approach to web applications**. Adaptive Path, 18 fev. 2005. Artigo que criou o termo Ajax. → *Conceito 3.*
+9. BRAY, T. (ed.). **RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format**. IETF, 2017. Disponível em: https://www.rfc-editor.org/rfc/rfc8259. → *Conceito 5.*
+10. WHATWG. **XMLHttpRequest Living Standard**. Disponível em: https://xhr.spec.whatwg.org/. → *Conceito 6.*
+
