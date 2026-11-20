@@ -2,8 +2,8 @@ Esta página aborda sobre a entrega 4.4: NxN com Ajax
 
 | | |
 |---|---|
-| **Vídeo Entrega**|  |
-| **Pull Request** |  |
+| **Vídeo Entrega**| em criação... |
+| **Pull Request** | https://github.com/LucasXRosas/utfprarena/pull/13 |
 | **Branch** | `feature/turmas-nxn` |
 
 ---
