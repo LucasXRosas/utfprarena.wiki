@@ -2,7 +2,7 @@ Esta página aborda sobre a entrega 4.4: NxN com Ajax
 
 > **Pull Request:** [#PR_NUMERO — feat(turmas): relação NxN turma x aluno com matrícula via Ajax](https://github.com/LucasXRosas/utfprarena/pull/PR_NUMERO)
 > **Branch:** `feature/turmas-nxn`
-> **Vídeo da apresentação:** ...
+> **Vídeo da apresentação:** Link
 
 ---
 
