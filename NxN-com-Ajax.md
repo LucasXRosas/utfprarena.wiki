@@ -2,7 +2,7 @@ Esta página aborda sobre a entrega 4.4: NxN com Ajax
 
 | | |
 |---|---|
-| **Vídeo Entrega**| em criação... |
+| **Vídeo Entrega**| https://www.youtube.com/watch?v=pPHnzi4vRAA |
 | **Pull Request** | https://github.com/LucasXRosas/utfprarena/pull/13 |
 | **Branch** | `feature/turmas-nxn` |
 | **Funcionalidades** | Relação NxN turma x aluno com matrícula via Ajax |
