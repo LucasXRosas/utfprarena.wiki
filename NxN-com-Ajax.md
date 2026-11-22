@@ -176,13 +176,13 @@ Acesse **http://localhost:8000**.
 ## 5. Uso de Inteligência Artificial
 
 - **Ferramenta utilizada:** Claude Code (Anthropic).
-- **Finalidade:** apoio na implementação da relação NxN (schema, models, controllers e views), no JavaScript do Ajax, na escrita dos testes automatizados e na documentação (README, roteiro de gravação e esta página).
+- **Finalidade:** apoio na implementação da relação NxN (schema, models, controllers e views), no JavaScript do Ajax, na escrita dos testes automatizados e na documentação (README).
 - **Revisão:** todo o código foi revisado pelo grupo e validado com a suíte completa de testes, PHPCS e PHPStan antes do Pull Request.
 
 **Exemplo de prompt e resultado:**
 
-- *Prompt:* "Crie uma nova branch e nela implemente os requisitos da imagem (relação NxN com demonstração de registro, remoção, visualização, remoção com dependências e Ajax, conceitos, código e testes) e um roteiro.md explicando cada alteração para a gravação do vídeo."
-- *Resultado:* branch `feature/turmas-nxn` com as turmas e a tabela pivô `class_enrollments`, matrícula e remoção via Ajax, testes de aceitação, unitários, de controller e de acesso, e o arquivo `roteiro.md` com o roteiro do vídeo.
+- *Prompt:* "Crie uma nova branch e nela implemente os requisitos(relação NxN com demonstração de registro, remoção, visualização, remoção com dependências e Ajax, conceitos, código e testes)."
+- *Resultado:* branch `feature/turmas-nxn` com as turmas e a tabela pivô `class_enrollments`, matrícula e remoção via Ajax, testes de aceitação, unitários, de controller e de acesso.
 
 ## Referências bibliográficas
 
