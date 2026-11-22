@@ -1,7 +1,5 @@
 Esta página aborda sobre a entrega 4.3-Imagens Arquivos (1xN)
 
-# Entrega — Imagens e Arquivos (Relação 1xN)
-
 | | |
 |---|---|
 | **Vídeo Entrega**| https://www.youtube.com/watch?v=fk-D6sj_h7s |
